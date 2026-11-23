@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sổ tập gym</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#151413">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sổ tập">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday training tool, firm and practical, a coach's logbook
+   IDEA a lit studio stage where a 3D mannequin demonstrates each lift, beside red iron plates
+   PICTURE the 3D mannequin performing the current exercise on a dark stage, muscles lit red
+   COLOUR white ground, iron black ink, plate red; stage always charcoal; night = charcoal ground
+   TYPE Barlow Condensed for titles and numbers + Be Vietnam Pro for text
+   LAYOUT one 760px column, dark hero with stage, set cards below, bottom tab bar, sticky rest timer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#17181a,#f1efec);--mute:light-dark(#67625c,#a39e97);--line:light-dark(#e8e4df,#2b2a28);--card:light-dark(#f6f4f1,#1b1a19);--red:light-dark(#d4211a,#ff4d3f);--redbg:light-dark(#fdeae8,#3a1a17);--stage:#1a1918;--stage2:#2c2926}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+h1,h2,h3,.num{font-family:"Barlow Condensed",sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:34px}
+h2{font-size:32px}
+h3{font-size:23px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 6px}
+.top p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.sync{font-size:13px;color:var(--mute);margin:0 0 6px;min-height:0}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:8px 0 14px}
+.day{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 0 6px;text-align:center;min-height:66px}
+.day b{display:block;font:700 23px/1 "Barlow Condensed",sans-serif}
+.day small{font-size:12px;color:var(--mute)}
+.day i{display:block;width:6px;height:6px;border-radius:50%;margin:4px auto 0;background:transparent}
+.day.done i{background:var(--red)}
+.day.today small{color:var(--red);font-weight:600}
+.day.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.day.sel small{color:inherit}
+.hero{background:linear-gradient(160deg,#262321,#151413 70%);color:#f3efe9;border-radius:24px;padding:20px 20px 16px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgb(255 77 63/.22),transparent 70%);pointer-events:none}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.hero h2{font-size:42px}
+.hero .meta{margin:6px 0 0;color:#cfc8bf;font-size:15px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{font-size:13px;border-radius:999px;padding:4px 10px;background:rgb(255 255 255/.09);color:#f3efe9;white-space:nowrap}
+.pill.r{background:#d4211a}
+.ring{width:112px;height:112px}
+.ring text{font-family:"Barlow Condensed",sans-serif;fill:#fff}
+.stage{position:relative;border-radius:18px;background:radial-gradient(120% 90% at 50% 20%,var(--stage2),var(--stage) 70%);overflow:hidden;margin-top:14px;height:250px;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage.big{height:min(62vh,400px);touch-action:none;margin-top:12px}
+.stage.small{cursor:pointer}
+.ov{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;color:#f3efe9;font-size:14px}
+.ov b{font-weight:600}
+.ov .ph{background:rgb(0 0 0/.45);border-radius:10px;padding:4px 10px}
+.ov .rp{font:700 22px/1 "Barlow Condensed",sans-serif;background:rgb(0 0 0/.45);border-radius:10px;padding:6px 10px;white-space:nowrap}
+.cap{position:absolute;left:12px;bottom:10px;right:12px;color:#f3efe9;font-size:14px;pointer-events:none;display:flex;justify-content:space-between;gap:8px}
+.cap b{font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--bg);min-height:44px;padding:0 12px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.play{min-width:96px}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--redbg);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.btn{min-height:44px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);padding:0 16px;font-weight:600;flex:none}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:is(.btn,.ib,.day,input,select,textarea,.chk,a,.seg button,.li,nav.tabs button):focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.ex{border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:12px;background:var(--bg)}
+.ex.fin{border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.exh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.exn{display:flex;gap:12px;align-items:flex-start}
+.no{width:34px;height:34px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 18px "Barlow Condensed",sans-serif;flex:none}
+.ex.fin .no{background:var(--red);color:#fff}
+.exh h3{font-size:25px}
+.vi{color:var(--mute);font-size:14px;margin:2px 0 0}
+.tgt{font:700 22px/1 "Barlow Condensed",sans-serif;white-space:nowrap;color:var(--red)}
+.prev{font-size:14px;color:var(--mute);margin:10px 0 0}
+.sug{display:inline-block;margin-top:8px;background:var(--redbg);color:var(--red);font-weight:600;font-size:14px;border-radius:999px;padding:4px 12px}
+.note{font-size:14px;margin:6px 0 0}
+.sets{margin-top:12px;display:grid;gap:8px}
+.set{display:grid;grid-template-columns:62px minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:center}
+.set>span{font-size:14px;color:var(--mute)}
+.set>span b{display:block;color:var(--red);font-size:12px}
+.fld{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);height:48px;padding:0 10px}
+.fld input{border:0;background:transparent;width:100%;font:700 22px "Barlow Condensed",sans-serif;outline:0}
+.fld em{font-style:normal;color:var(--mute);font-size:13px}
+.chk{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center}
+.chk svg{width:22px;height:22px;stroke:var(--mute);fill:none;stroke-width:2.6}
+.set.ok .chk{background:var(--red);border-color:var(--red)}
+.set.ok .chk svg{stroke:#fff}
+.set.ok .fld{background:transparent}
+.lnk{background:none;border:0;color:var(--red);font-weight:600;padding:10px 0 0;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.rest{border:1px solid var(--line);border-radius:20px;padding:20px}
+.rest ul{margin:10px 0 0;padding-left:20px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav.tabs div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav.tabs button{border:0;background:none;min-height:64px;font-size:13px;color:var(--mute);display:grid;place-items:center;gap:2px;padding:6px 0}
+nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav.tabs button[aria-current=page]{color:var(--red);font-weight:600}
+#timer{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:6;display:none}
+#timer.on{display:block}
+#timer div.in{max-width:760px;margin:0 auto;background:#17181a;color:#f1efec;display:flex;align-items:center;gap:10px;padding:10px 16px;position:relative;overflow:hidden}
+#timer .bar{position:absolute;left:0;bottom:0;height:4px;background:#ff4d3f}
+#timer .num{font-size:32px;flex:1}
+#timer button{min-height:40px;border-radius:10px;border:1px solid rgb(255 255 255/.3);background:transparent;color:#f1efec;padding:0 12px}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#17181a;color:#fff;border-radius:14px;padding:10px 16px;z-index:20;font-weight:600;display:none;max-width:calc(100% - 32px)}
+#toast.on{display:block}
+.card{border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:12px}
+.big{font-size:clamp(52px,14vw,76px);font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--card);border-radius:14px;padding:12px}
+.kpi b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.kpi small{color:var(--mute);font-size:13px}
+.fig{position:relative;height:240px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-size:12px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:12px}
+.form label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.form input,select{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px;width:100%}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px;resize:vertical}
+details summary{cursor:pointer;color:var(--red);font-weight:600;padding:10px 0;min-height:44px}
+.msg{margin:10px 0 0;font-size:15px}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500}
+td.r,th.r{text-align:right;white-space:nowrap}
+.del{border:0;background:none;color:var(--mute);min-height:40px;padding:0 6px}
+.grp{margin-top:20px}
+.grp h3{color:var(--red)}
+.li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 0}
+.li svg{width:76px;height:60px;background:var(--card);border-radius:12px}
+.li b{display:block;font-weight:600}
+.li small{color:var(--mute);font-size:13px}
+.search{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px;margin-top:8px}
+.grid8{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:4px;font-size:12px;color:var(--mute);margin-top:10px}
+.grid8 i{display:block;height:22px;border-radius:5px;background:var(--card)}
+.grid8 i.x{background:var(--red)}
+.grid8 i.r{background:repeating-linear-gradient(135deg,var(--card) 0 4px,transparent 4px 8px)}
+.mv{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin-top:8px}
+.mv .tr{position:relative;height:14px;border-radius:7px;background:var(--card);overflow:hidden}
+.mv .zn{position:absolute;left:50%;width:50%;top:0;bottom:0;background:color-mix(in srgb,var(--red) 14%,transparent)}
+.mv .fl{position:absolute;left:0;top:0;bottom:0;background:var(--red);border-radius:7px}
+.mv span:last-child{text-align:right;font-weight:600;white-space:nowrap}
+#sheet{position:fixed;inset:0;z-index:10;display:none}
+#sheet.on{display:block}
+#sheet .bk{position:absolute;inset:0;background:rgb(0 0 0/.5)}
+#sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:94vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;max-width:760px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.eq{fill:var(--mute);opacity:.5}
+.eqk{stroke:var(--mute);opacity:.5;stroke-width:8;stroke-linecap:round}
+.fg{stroke:var(--ink);stroke-width:7;stroke-linecap:round;fill:none}
+.hdc{fill:var(--ink)}
+.cab{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 3}
+.pl{fill:var(--red)}
+.gr{stroke:var(--line);stroke-width:2}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}
+.body ellipse,.body circle{fill:var(--line)}
+.body .m1{fill:color-mix(in srgb,var(--red) 40%,var(--line))}
+.body .m2{fill:var(--red)}
+.body text{font-size:11px;fill:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--card)}
+.chip.p{background:var(--red);color:#fff}
+ol.cues{padding-left:20px;margin:8px 0 0}
+ol.cues li{margin-bottom:6px}
+.plates{width:100%;height:auto;margin-top:8px}
+.plates text{font:600 11px "Be Vietnam Pro",sans-serif;fill:var(--mute)}
+.wu{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;font-size:15px;margin-top:8px}
+.wu span:nth-child(3n){text-align:right;white-space:nowrap}
+.vbox{border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:10px}
+video{width:100%;border-radius:12px;background:#000;display:block;max-height:60vh}
+.vbox .ctl button{min-height:40px;font-size:14px}
+.file{display:inline-flex;align-items:center;min-height:44px;border:1px dashed var(--line);border-radius:12px;padding:0 14px;margin-top:10px;cursor:pointer;font-weight:600;position:relative}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.mono{font:13px/1.4 monospace;min-height:120px}
+.empty{color:var(--mute);padding:24px 0;text-align:center}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.sum div{background:var(--card);border-radius:14px;padding:10px;text-align:center}
+.sum b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.sum small{font-size:12px;color:var(--mute)}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.hero h2{font-size:34px}.ring{width:92px;height:92px}.set{grid-template-columns:50px minmax(0,1fr) minmax(0,1fr) 48px}.stage{height:220px}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<div><h1>Sổ tập gym</h1><p id="sub">Lịch 5 buổi/tuần · nghỉ thứ 4 và chủ nhật</p></div>
+<button class="ib" id="gear" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<p class="sync" id="sync"></p>
+<main id="main"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="timer"><div class="in"><span>Nghỉ</span><span class="num" id="tnum">2:30</span><button id="tplus">+30 giây</button><button id="tskip">Bỏ qua</button><i class="bar" id="tbar"></i></div></div>
+<nav class="tabs"><div>
+<button data-tab="train" aria-current="page"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Hôm nay</button>
+<button data-tab="lib"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M7 11l5-2 5 2M9 21l3-6 3 6"/></svg>Bài tập</button>
+<button data-tab="weight"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 10a3 3 0 0 1 6 0M12 10l1.5-2"/></svg>Cơ thể</button>
+<button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/></svg>Tiến bộ</button>
+</div></nav>
+<div id="sheet" role="dialog" aria-modal="true"><div class="bk"></div><div class="pn" id="pn"></div></div>
+<script>
+{
+const MU={chest:'Ngực',fdelt:'Vai trước',sdelt:'Vai giữa',rdelt:'Vai sau',biceps:'Tay trước',triceps:'Tay sau',forearm:'Cẳng tay',abs:'Bụng',quads:'Đùi trước',hams:'Đùi sau',glutes:'Mông',calves:'Bắp chân',lats:'Lưng xô',traps:'Lưng trên',lowback:'Lưng dưới'};
+const EX={
+bench:{en:'Barbell Bench Press',vi:'Đẩy ngực tạ đòn',p:'bench',pr:['chest'],se:['fdelt','triceps'],c:1,cu:['Siết bả vai ra sau và xuống, giữ vòm lưng nhẹ, hai chân đạp chắc sàn.','Hạ thanh đòn chạm ngực dưới, khuỷu tay khoảng 45–70° so với thân.','Đẩy lên thẳng, không bật thanh khỏi ngực.']},
+brow:{en:'Barbell Row',vi:'Chèo tạ đòn',p:'brow',pr:['lats','traps'],se:['rdelt','biceps','lowback'],c:1,cu:['Gập hông, lưng thẳng, thân nghiêng khoảng 30–45° so với sàn.','Kéo thanh về rốn, khuỷu tay sát thân.','Hạ có kiểm soát, không giật lưng.']},
+sdsp:{en:'Seated Dumbbell Shoulder Press',vi:'Đẩy vai tạ đơn ngồi',p:'spress',pr:['fdelt'],se:['sdelt','triceps'],c:1,cu:['Ghế dựng gần thẳng, lưng áp sát ghế.','Hạ tạ đến ngang tai, đẩy lên đến gần chạm nhau trên đầu.','Không ưỡn lưng dưới quá mức.']},
+latpd:{en:'Lat Pulldown',vi:'Kéo xô',p:'pulldown',pr:['lats'],se:['biceps','rdelt'],c:1,cu:['Kẹp đùi dưới đệm, tay cầm rộng hơn vai.','Kéo thanh xuống ngực trên, ưỡn ngực nhẹ, khuỷu hướng xuống.','Để thanh lên chậm đến khi duỗi hết tay.']},
+dblat:{en:'Dumbbell Lateral Raise',vi:'Dang vai tạ đơn',p:'lateral',pr:['sdelt'],se:['traps'],c:0,cu:['Người hơi nghiêng về trước, khuỷu hơi cong.','Nâng tạ sang ngang đến ngang vai, dẫn bằng khuỷu tay.','Hạ chậm 2–3 giây, không vung người.']},
+bbcurl:{en:'Barbell Curl',vi:'Cuốn tay tạ đòn',p:'curl',pr:['biceps'],se:['forearm'],c:0,cu:['Khuỷu tay giữ sát hông, không đưa ra trước.','Cuốn lên đến khi cẳng tay gần dựng đứng.','Hạ chậm đến khi duỗi gần hết tay.']},
+squat:{en:'Barbell Back Squat',vi:'Squat tạ đòn',p:'squat',pr:['quads','glutes'],se:['hams','lowback'],c:1,cu:['Thanh đặt trên cơ thang, hít sâu và siết bụng trước mỗi lần.','Ngồi xuống đến khi đùi ít nhất song song sàn, gối theo hướng mũi chân.','Đạp cả bàn chân, lưng giữ thẳng khi đứng lên.']},
+rdl:{en:'Romanian Deadlift (RDL)',vi:'Deadlift chân gần thẳng',p:'rdl',pr:['hams','glutes'],se:['lowback'],c:1,cu:['Gối hơi cong và giữ nguyên, đẩy hông ra sau.','Thanh trượt sát đùi, hạ đến giữa ống chân hoặc khi đùi sau căng.','Lưng luôn thẳng; đứng lên bằng cách đẩy hông ra trước.']},
+legpress:{en:'Leg Press',vi:'Đạp đùi trên máy',p:'legpress',pr:['quads'],se:['glutes'],c:1,cu:['Chân rộng bằng vai trên bàn đạp, lưng dưới áp đệm.','Hạ đến khi gối khoảng 90°, sâu hơn nếu hông không cuộn lên.','Không khóa thẳng gối ở trên cùng.']},
+legcurl:{en:'Leg Curl',vi:'Máy cuốn đùi sau',p:'legcurl',pr:['hams'],se:['calves'],c:0,cu:['Đệm đặt ngay trên gót chân.','Cuốn gót về phía mông hết biên độ, hông không nhấc khỏi ghế.','Hạ chậm 2–3 giây.']},
+calf:{en:'Standing Calf Raise',vi:'Nhón bắp chân đứng',p:'calf',pr:['calves'],se:[],c:0,cu:['Mũi chân trên bục, gót hạ thấp hết mức.','Nhón lên cao nhất, giữ 1 giây.','Hạ chậm, dừng 1–2 giây ở điểm căng nhất.']},
+crunch:{en:'Cable Crunch',vi:'Gập bụng với cáp',p:'crunch',pr:['abs'],se:[],c:0,cu:['Quỳ trước máy cáp, cầm dây thừng sát đầu.','Cuộn cột sống, kéo khuỷu về phía đùi, hông đứng yên.','Thở ra khi gập, về chậm.']},
+incdb:{en:'Incline Dumbbell Press',vi:'Đẩy ngực tạ đơn ghế dốc',p:'incline',pr:['chest'],se:['fdelt','triceps'],c:1,cu:['Ghế dốc khoảng 30°, siết bả vai.','Hạ tạ ngang ngực trên, khuỷu hơi khép.','Đẩy lên và hơi chụm vào trong.']},
+mpress:{en:'Machine Chest Press',vi:'Máy đẩy ngực',p:'mpress',pr:['chest'],se:['fdelt','triceps'],c:1,cu:['Chỉnh ghế để tay cầm ngang giữa ngực.','Lưng áp đệm, đẩy ra đến gần duỗi thẳng.','Về chậm đến khi ngực căng.']},
+fly:{en:'Cable Fly / Cable Crossover',vi:'Ép ngực cáp',p:'fly',pr:['chest'],se:['fdelt'],c:0,cu:['Ròng rọc ngang vai hoặc cao hơn, bước lên trước một bước.','Khuỷu hơi cong cố định, ôm tay theo vòng cung về trước ngực.','Mở tay chậm đến khi ngực căng.']},
+clat:{en:'Cable Lateral Raise',vi:'Dang vai với cáp',p:'clat',pr:['sdelt'],se:[],c:0,uni:1,cu:['Đứng nghiêng, cáp ở thấp, kéo bằng tay ở xa máy.','Nâng tay sang ngang đến ngang vai.','Hạ chậm. Tay trái làm trước, tay phải làm bằng số lần.']},
+pushdown:{en:'Triceps Pushdown',vi:'Kéo cáp tay sau',p:'pushdown',pr:['triceps'],se:[],c:0,cu:['Khuỷu ép sát thân và đứng yên.','Đẩy xuống đến khi duỗi thẳng tay, siết tay sau.','Về chậm đến khi cẳng tay ngang khoảng ngực.']},
+ohext:{en:'Overhead Cable Triceps Extension',vi:'Duỗi tay sau qua đầu với cáp',p:'ohext',pr:['triceps'],se:[],c:0,cu:['Quay lưng về máy, dây cáp qua đầu, khuỷu chỉ lên trên.','Duỗi tay ra trước và lên đến khi thẳng.','Để tay về chậm, cảm nhận căng ở sau tay.']},
+cglat:{en:'Close-Grip Lat Pulldown',vi:'Kéo xô tay hẹp',p:'pulldown',pr:['lats'],se:['biceps'],c:1,cu:['Dùng tay cầm hẹp (chữ V).','Kéo về ngực trên, khuỷu sát thân.','Duỗi hết tay ở trên để giãn lưng xô.']},
+dbrow:{en:'One-Arm Dumbbell Row',vi:'Chèo tạ đơn 1 tay',p:'dbrow',pr:['lats'],se:['traps','rdelt','biceps'],c:1,uni:1,cu:['Gối và tay cùng bên tì lên ghế, lưng song song sàn.','Kéo tạ về phía hông, khuỷu sát thân.','Tay trái làm trước, tay phải làm bằng số lần.']},
+crow:{en:'Seated Cable Row',vi:'Kéo cáp ngồi',p:'crow',pr:['lats','traps'],se:['rdelt','biceps'],c:1,cu:['Ngồi thẳng, gối hơi cong.','Kéo tay cầm về bụng, ưỡn ngực, siết bả vai.','Duỗi tay về trước chậm, không cúi gập người.']},
+facepull:{en:'Face Pull',vi:'Kéo cáp về mặt',p:'facepull',pr:['rdelt'],se:['traps'],c:0,cu:['Ròng rọc cao ngang mặt, dùng dây thừng.','Kéo về phía mặt, tách hai đầu dây, khuỷu giữ cao.','Giữ 1 giây, về chậm.']},
+incurl:{en:'Incline Dumbbell Curl',vi:'Cuốn tạ đơn ghế dốc',p:'incurl',pr:['biceps'],se:[],c:0,cu:['Ghế dốc khoảng 45–60°, tay buông thẳng sau thân.','Cuốn lên, khuỷu không đưa ra trước.','Hạ chậm đến khi duỗi hết tay.']},
+hammer:{en:'Hammer Curl',vi:'Cuốn búa',p:'curl',pr:['forearm','biceps'],se:[],c:0,cu:['Cầm tạ, lòng bàn tay hướng vào nhau.','Cuốn lên, khuỷu sát hông.','Hạ chậm.']},
+bss:{en:'Bulgarian Split Squat',vi:'Squat một chân, chân sau gác ghế',p:'bss',pr:['quads','glutes'],se:['hams'],c:1,uni:1,cu:['Mu bàn chân sau gác lên ghế, chân trước cách ghế khoảng một bước dài.','Hạ thẳng xuống đến khi đùi trước gần song song sàn.','Đạp bằng cả bàn chân trước để đứng lên. Chân trái làm trước.']},
+hipthrust:{en:'Barbell Hip Thrust',vi:'Đẩy hông tạ đòn',p:'hipthrust',pr:['glutes'],se:['hams'],c:1,cu:['Lưng trên tựa mép ghế, thanh đòn đặt trên hông (có đệm).','Đẩy hông lên đến khi thân và đùi thẳng hàng, siết mông.','Cằm hơi cúi, hạ có kiểm soát.']},
+legext:{en:'Leg Extension',vi:'Máy đá đùi',p:'legext',pr:['quads'],se:[],c:0,cu:['Đệm đặt ở cổ chân, khớp gối thẳng hàng với trục máy.','Duỗi thẳng chân, giữ 1 giây ở trên.','Hạ chậm.']},
+scalf:{en:'Smith Machine Calf Raise',vi:'Nhón bắp chân trên smith',p:'calf',pr:['calves'],se:[],c:0,cu:['Đứng dưới thanh smith, mũi chân trên bục hoặc đĩa tạ.','Nhón lên cao nhất, giữ 1 giây.','Hạ gót sâu hết mức.']},
+hlr:{en:'Hanging Leg Raise',vi:'Treo xà nâng chân',p:'hlr',pr:['abs'],se:[],c:0,cu:['Treo thẳng trên xà, không đung đưa.','Nâng chân lên ngang hông hoặc cao hơn, cuộn hông nhẹ.','Hạ chậm. Nếu khó, gập gối khi nâng.']}
+};
+const P=(id,s,lo,hi)=>({id,s,lo,hi});
+for(const k of ['bench','brow','squat','rdl','hipthrust','bbcurl'])EX[k].bar=1;
+const PLAN={
+1:{n:'Thân trên',f:'Ngực · lưng · vai · tay trước',ex:[P('bench',4,6,8),P('brow',4,8,10),P('sdsp',3,8,10),P('latpd',3,8,12),P('dblat',3,12,15),P('bbcurl',3,8,12)]},
+2:{n:'Thân dưới',f:'Đùi trước · đùi sau · mông · bụng',ex:[P('squat',4,6,8),P('rdl',3,8,10),P('legpress',3,10,12),P('legcurl',3,10,15),P('calf',4,10,15),P('crunch',3,12,15)]},
+4:{n:'Đẩy',f:'Ngực · vai · tay sau',ex:[P('incdb',4,8,10),P('mpress',3,10,12),P('fly',3,12,15),P('clat',4,12,20),P('pushdown',3,10,12),P('ohext',3,10,15)]},
+5:{n:'Kéo',f:'Lưng · vai sau · tay trước',ex:[P('cglat',4,8,10),P('dbrow',3,8,12),P('crow',3,10,12),P('facepull',3,12,15),P('incurl',3,10,12),P('hammer',3,10,12)]},
+6:{n:'Chân + bụng',f:'Đùi · mông · bắp chân · bụng',ex:[P('bss',3,8,12),P('hipthrust',3,8,12),P('legext',3,12,15),P('legcurl',3,10,15),P('scalf',3,12,15),P('hlr',3,10,15)]}
+};
+const DN=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+const DS=['CN','T2','T3','T4','T5','T6','T7'];
+const restOf=e=>e.c?150:75;
+
+/* ---------- poses (2D side/front keyframes, lifted to 3D) ---------- */
+const SIDE=[['nk','hp'],['nk','el'],['el','ha'],['hp','kn'],['kn','ft']];
+const FRONT=[['nk','hp'],['sL','sR'],['sL','eL'],['eL','hL'],['sR','eR'],['eR','hR'],['hp','kL'],['kL','fL'],['hp','kR'],['kR','fR']];
+const FB={hd:[100,22],nk:[100,38],hp:[100,88],sL:[86,42],sR:[114,42],eL:[84,64],hL:[86,88],eR:[116,64],hR:[114,88],kL:[93,118],fL:[90,148],kR:[107,118],fR:[110,148]};
+const STD={hd:[100,22],nk:[100,38],hp:[100,88],kn:[101,118],ft:[100,148],el:[102,62],ha:[103,88]};
+const SEAT=[['R',70,128,70,8],['P',80,136,80,150],['P',130,136,130,150]];
+const POSE={
+bench:{a:{hd:[150,80],nk:[134,86],hp:[80,86],kn:[58,108],ft:[52,148],el:[134,60],ha:[134,34]},b:{el:[116,98],ha:[132,78]},st:[['R',55,101,95,7],['P',66,108,66,150],['P',140,108,140,150]],dp:[['plate','ha']],ph:['Hạ tạ xuống ngực','Đẩy lên'],ecc:0,face:-1},
+incline:{a:{hd:[140,66],nk:[128,80],hp:[85,110],kn:[62,118],ft:[56,148],el:[140,52],ha:[150,28]},b:{el:[110,100],ha:[130,82]},st:[['L',78,124,138,84],['P',90,126,90,150]],dp:[['db','ha']],ph:['Hạ tạ xuống ngực trên','Đẩy lên'],ecc:0,face:-1},
+squat:{a:{...STD,el:[118,50],ha:[106,40]},b:{hd:[120,58],nk:[112,72],hp:[80,116],kn:[120,122],ft:[100,148],el:[128,86],ha:[116,74]},dp:[['plate','nk']],ph:['Ngồi xuống','Đứng lên'],ecc:0},
+rdl:{a:{...STD},b:{hd:[148,62],nk:[134,66],hp:[92,86],kn:[106,118],ft:[100,148],el:[136,92],ha:[134,118]},dp:[['plate','ha']],ph:['Đẩy hông ra sau, hạ tạ','Đẩy hông ra trước, đứng lên'],ecc:0},
+legpress:{a:{hd:[48,70],nk:[60,82],hp:[92,116],el:[78,100],ha:[96,112],kn:[128,98],ft:[160,78]},b:{kn:[106,74],ft:[132,66]},st:[['L',40,72,94,126]],dp:[['plat','ft']],ph:['Hạ bàn đạp','Đạp lên'],ecc:0},
+legcurl:{a:{hd:[160,82],nk:[144,88],hp:[92,90],el:[150,104],ha:[160,108],kn:[52,90],ft:[18,92]},b:{ft:[60,48]},st:[['R',40,106,135,7],['P',60,113,60,150],['P',160,113,160,150]],dp:[['pad','ft']],ph:['Cuốn gót lên','Hạ chậm'],ecc:1},
+calf:{a:{...STD,el:[112,52],ha:[104,38],to:[116,148]},b:{hd:[100,10],nk:[100,26],hp:[100,76],kn:[101,106],ft:[100,136],el:[112,40],ha:[104,26],to:[116,148]},seg:[...SIDE,['ft','to']],st:[['R',84,148,50,6]],dp:[['plate','nk']],ph:['Nhón lên','Hạ gót'],ecc:1},
+crunch:{a:{hd:[100,46],nk:[100,62],hp:[100,110],kn:[100,148],ft:[70,148],el:[112,52],ha:[104,42]},b:{hd:[146,116],nk:[134,104],el:[142,120],ha:[146,106]},dp:[['cable',[100,0],'ha']],ph:['Gập bụng','Về chậm'],ecc:1},
+pulldown:{a:{hd:[98,56],nk:[98,72],hp:[100,118],kn:[132,118],ft:[132,148],el:[106,42],ha:[110,14]},b:{el:[96,104],ha:[110,78]},st:[...SEAT,['R',120,104,26,8]],dp:[['cable',[110,0],'ha'],['hbar','ha']],ph:['Kéo xuống ngực','Để lên chậm'],ecc:1},
+brow:{a:{hd:[146,58],nk:[132,64],hp:[90,86],kn:[104,118],ft:[100,148],el:[134,92],ha:[134,120]},b:{el:[110,74],ha:[122,98]},dp:[['plate','ha']],ph:['Kéo về rốn','Hạ chậm'],ecc:1},
+dbrow:{a:{hd:[154,84],nk:[140,88],hp:[92,90],kn:[96,110],ft:[64,110],el:[138,112],ha:[138,138],sa:[146,112]},b:{el:[114,76],ha:[126,102]},seg:[...SIDE,['nk','sa']],one:{'nk-el':'R','el-ha':'R','nk-sa':'L'},st:[['R',56,114,100,7],['P',66,121,66,150],['P',146,121,146,150]],dp:[['db','ha']],ph:['Kéo về hông','Hạ chậm'],ecc:1},
+crow:{a:{hd:[110,56],nk:[104,72],hp:[86,118],kn:[118,104],ft:[148,118],el:[126,92],ha:[150,94]},b:{hd:[94,54],nk:[90,70],el:[64,92],ha:[94,96]},st:[['R',60,130,70,7],['R',150,108,8,26]],dp:[['cable',[196,94],'ha'],['hbar','ha']],ph:['Kéo về bụng','Duỗi tay ra'],ecc:1},
+spress:{a:{hd:[97,54],nk:[96,70],hp:[96,118],kn:[128,118],ft:[128,148],el:[118,84],ha:[110,60]},b:{el:[106,40],ha:[100,14]},st:[...SEAT,['L',84,70,86,120]],dp:[['db','ha']],ph:['Đẩy lên','Hạ xuống'],ecc:1},
+mpress:{a:{hd:[88,54],nk:[86,70],hp:[86,118],kn:[118,118],ft:[118,148],el:[70,92],ha:[102,82]},b:{el:[110,80],ha:[138,78]},st:[...SEAT,['L',74,66,76,120]],dp:[['hdl','ha']],ph:['Đẩy ra','Về chậm'],ecc:1},
+lateral:{a:{...FB},b:{eL:[66,46],hL:[44,48],eR:[134,46],hR:[156,48]},seg:FRONT,dp:[['db','hL'],['db','hR']],ph:['Nâng sang ngang','Hạ chậm'],ecc:1},
+clat:{a:{...FB,eL:[90,66],hL:[96,90]},b:{eL:[66,46],hL:[44,48]},seg:FRONT,dp:[['cable',[160,148],'hL']],ph:['Nâng sang ngang','Hạ chậm'],ecc:1},
+fly:{a:{...FB,eL:[62,52],hL:[38,40],eR:[138,52],hR:[162,40]},b:{eL:[82,64],hL:[98,74],eR:[118,64],hR:[102,74]},seg:FRONT,dp:[['cable',[6,20],'hL'],['cable',[194,20],'hR']],ph:['Ép tay vào','Mở tay chậm'],ecc:1},
+curl:{a:{...STD,el:[101,64],ha:[103,90]},b:{ha:[118,48]},dp:[['db','ha']],ph:['Cuốn lên','Hạ chậm'],ecc:1},
+incurl:{a:{hd:[66,58],nk:[74,72],hp:[96,118],kn:[126,118],ft:[126,148],el:[72,100],ha:[72,128]},b:{ha:[94,84]},st:[['L',64,64,100,124],['P',90,126,90,150]],dp:[['db','ha']],ph:['Cuốn lên','Hạ chậm'],ecc:1},
+pushdown:{a:{hd:[106,22],nk:[104,38],hp:[100,88],kn:[101,118],ft:[100,148],el:[108,66],ha:[126,56]},b:{ha:[112,92]},dp:[['cable',[142,0],'ha'],['hbar','ha']],ph:['Đẩy xuống','Về chậm'],ecc:1},
+ohext:{a:{hd:[118,28],nk:[110,42],hp:[98,88],kn:[104,118],ft:[100,148],el:[126,24],ha:[108,34]},b:{ha:[150,8]},dp:[['cable',[40,40],'ha']],ph:['Duỗi tay','Về chậm'],ecc:1},
+facepull:{a:{...STD,el:[124,40],ha:[148,40]},b:{el:[92,30],ha:[116,26]},dp:[['cable',[196,32],'ha']],ph:['Kéo về mặt','Về chậm'],ecc:1},
+hipthrust:{a:{hd:[46,86],nk:[58,94],hp:[88,128],kn:[128,114],ft:[132,148],el:[72,114],ha:[86,120]},b:{hp:[96,96],kn:[132,96],el:[76,98],ha:[94,88]},st:[['R',18,96,44,10]],dp:[['plate','hp']],ph:['Đẩy hông lên','Hạ xuống'],ecc:1},
+bss:{a:{hd:[100,20],nk:[100,36],hp:[100,86],kn:[112,116],ft:[124,148],k2:[84,118],f2:[52,104],el:[101,60],ha:[102,84]},b:{hd:[100,50],nk:[100,66],hp:[98,116],kn:[128,120],k2:[80,146],el:[101,90],ha:[102,114]},seg:[...SIDE,['hp','k2'],['k2','f2']],one:{'hp-kn':'L','kn-ft':'L','hp-k2':'R','k2-f2':'R'},st:[['R',24,106,40,10],['P',30,116,30,150],['P',58,116,58,150]],dp:[['db','ha']],ph:['Hạ xuống','Đạp lên'],ecc:0},
+legext:{a:{hd:[80,50],nk:[80,66],hp:[86,114],kn:[120,114],ft:[122,148],el:[90,92],ha:[108,112]},b:{ft:[158,106]},st:[['R',66,126,64,8],['L',70,66,74,126],['P',98,134,98,150]],dp:[['pad','ft']],ph:['Duỗi chân','Hạ chậm'],ecc:1},
+hlr:{a:{hd:[108,40],nk:[100,44],hp:[100,96],kn:[100,124],ft:[100,150],el:[100,28],ha:[100,12]},b:{kn:[128,96],ft:[156,92]},st:[['B',100,10]],dp:[],ph:['Nâng chân','Hạ chậm'],ecc:1}
+};
+const lerp=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+const ptsAt=(p,k)=>{const o={};for(const n in p.a)o[n]=lerp(p.a[n],(p.b&&p.b[n])||p.a[n],k);return o};
+
+/* ---------- 2D thumbnails ---------- */
+function thumb(pid){
+  const p=POSE[pid];if(!p)return'';const pt=ptsAt(p,0),f=v=>v.toFixed(1);
+  let o='<line class="gr" x1="0" y1="151" x2="200" y2="151"/>';
+  for(const s of p.st||[]){if(s[0]==='R')o+=`<rect class="eq" x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${s[4]}" rx="3"/>`;else if(s[0]==='B')o+=`<line class="eqk" x1="${s[1]-40}" y1="${s[2]}" x2="${s[1]+40}" y2="${s[2]}"/>`;else o+=`<line class="eqk" x1="${s[1]}" y1="${s[2]}" x2="${s[3]}" y2="${s[4]}"/>`;}
+  for(const d of p.dp)if(d[0]==='cable'){const at=pt[d[2]];o+=`<line class="cab" x1="${d[1][0]}" y1="${d[1][1]}" x2="${f(at[0])}" y2="${f(at[1])}"/>`;}
+  o+='<g class="fg">'+(p.seg||SIDE).map(([a,b])=>`<line x1="${f(pt[a][0])}" y1="${f(pt[a][1])}" x2="${f(pt[b][0])}" y2="${f(pt[b][1])}"/>`).join('')+'</g>';
+  o+=`<circle class="hdc" cx="${pt.hd[0]}" cy="${pt.hd[1]}" r="9"/>`;
+  for(const d of p.dp){const at=pt[d[d.length-1]];if(!at)continue;if(d[0]==='plate')o+=`<circle class="pl" cx="${f(at[0])}" cy="${f(at[1])}" r="11"/>`;if(d[0]==='db')o+=`<rect class="pl" x="${f(at[0]-9)}" y="${f(at[1]-4)}" width="18" height="8" rx="3"/>`;}
+  return o;
+}
+
+/* ---------- 3D mannequin engine (canvas, no libraries) ---------- */
+const PART_M={torso:['chest','abs','lats','traps','lowback'],sho:['fdelt','sdelt','rdelt'],uarm:['biceps','triceps'],farm:['forearm'],thigh:['quads','hams'],pel:['glutes'],shin:['calves']};
+const COL={skin:[222,214,202],pr:[255,70,56],se:[236,150,136],bench:[74,71,68],metal:[184,189,196],plate:[214,36,28],iron:[70,70,74],pad:[38,37,36]};
+const ARMP=new Set(['nk','el','ha','sa']);
+function build3d(pid,k,mus){
+  const p=POSE[pid],pt=ptsAt(p,k),P=[];
+  const partCol=part=>{const m=PART_M[part]||[];return m.some(x=>mus.pr.includes(x))?COL.pr:m.some(x=>mus.se.includes(x))?COL.se:COL.skin};
+  const cap=(a,b,r,c)=>P.push({t:'c',a,b,r,c}),sph=(q,r,c)=>P.push({t:'s',p:q,r,c}),disc=(q,n,r,th,c)=>P.push({t:'d',p:q,n,r,th,c});
+  const box=(c,a1,a2,a3,col)=>{for(const [A,B,C] of [[a1,a2,a3],[a2,a3,a1],[a3,a1,a2]])for(const s of [1,-1]){const v=(i,j)=>[0,1,2].map(x=>c[x]+s*A[x]+i*B[x]+j*C[x]);const L=Math.hypot(...A)||1;P.push({t:'f',v:[v(1,1),v(1,-1),v(-1,-1),v(-1,1)],n:A.map(x=>s*x/L),c:col});}};
+  const slab=(a,b,c,d,hx,th,col)=>{const y1=150-b,z1=a-100,y2=150-d,z2=c-100,L=Math.hypot(y2-y1,z2-z1)||1,dy=(y2-y1)/L,dz=(z2-z1)/L;box([0,(y1+y2)/2,(z1+z2)/2],[hx,0,0],[0,(y2-y1)/2,(z2-z1)/2],[0,-dz*th/2,dy*th/2],col)};
+  const front=p.seg===FRONT,hands={},one=p.one||{};
+  let head,neck,face;
+  if(front){
+    const F=n=>[pt[n][0]-100,150-pt[n][1],0],hp=F('hp'),hpL=[hp[0]-9,hp[1],0],hpR=[hp[0]+9,hp[1],0];
+    cap(F('nk'),hp,15,partCol('torso'));cap(F('sL'),F('sR'),8,partCol('sho'));sph(F('sL'),8.5,partCol('sho'));sph(F('sR'),8.5,partCol('sho'));cap(hpL,hpR,11,partCol('pel'));
+    for(const [s,e,h,kn,f,hq] of [['sL','eL','hL','kL','fL',hpL],['sR','eR','hR','kR','fR',hpR]]){cap(F(s),F(e),6.5,partCol('uarm'));cap(F(e),F(h),5,partCol('farm'));sph(F(h),5,COL.skin);hands[h]=[F(h)];cap(hq,F(kn),8.5,partCol('thigh'));cap(F(kn),F(f),6.5,partCol('shin'));const fo=F(f);cap(fo,[fo[0],fo[1]-2,fo[2]+12],4,COL.skin);}
+    head=F('hd');neck=F('nk');face=[0,0,1];
+  }else{
+    const W=(n,s)=>s*(ARMP.has(n)?17:9),V=(n,X)=>[X,150-pt[n][1],pt[n][0]-100];
+    const partOf=(a,b)=>a==='nk'?'uarm':a==='el'?'farm':a==='hp'?'thigh':b==='to'?'foot':'shin';
+    const RAD={uarm:6.5,farm:5,thigh:8.5,shin:6.5,foot:4},present={};
+    for(const [a,b] of (p.seg||SIDE)){if(a==='nk'&&b==='hp')continue;const sd=one[a+'-'+b]||'B';
+      for(const s of sd==='B'?[-1,1]:sd==='L'?[-1]:[1]){const pa=partOf(a,b);cap(V(a,W(a,s)),V(b,W(b,s)),RAD[pa],pa==='foot'?COL.skin:partCol(pa));(present[a]=present[a]||new Set).add(s);(present[b]=present[b]||new Set).add(s);}}
+    neck=[0,150-pt.nk[1],pt.nk[0]-100];const hip=[0,150-pt.hp[1],pt.hp[0]-100];
+    cap([0,neck[1]-3,neck[2]],hip,15,partCol('torso'));cap(V('nk',-17),V('nk',17),8,partCol('sho'));sph(V('nk',-17),8.5,partCol('sho'));sph(V('nk',17),8.5,partCol('sho'));cap(V('hp',-9),V('hp',9),11,partCol('pel'));
+    for(const n of ['ha','sa'])if(present[n]){hands[n]=[];present[n].forEach(s=>{const q=V(n,W(n,s));sph(q,5,COL.skin);hands[n].push(q)})}
+    if(!pt.to)for(const n of ['ft','f2'])if(present[n])present[n].forEach(s=>{const q=V(n,W(n,s));cap(q,[q[0],q[1]-1,q[2]+12],4,COL.skin)});
+    head=[0,150-pt.hd[1],pt.hd[0]-100];
+    const uy=head[1]-hip[1],uz=head[2]-hip[2],L=Math.hypot(uy,uz)||1,sg=p.face||1;face=[0,-uz/L*sg,uy/L*sg];
+    hands.nk=[[0,neck[1]+3,neck[2]-7]];hands.hp=[[0,hip[1]+10,hip[2]]];hands.ft=[[0,150-pt.ft[1],pt.ft[0]-100]];
+  }
+  cap(neck,[neck[0]+(head[0]-neck[0])*.55,neck[1]+(head[1]-neck[1])*.55,neck[2]+(head[2]-neck[2])*.55],5.5,COL.skin);
+  sph(head,10.5,COL.skin);sph([head[0]+face[0]*8.5,head[1]+face[1]*8.5,head[2]+face[2]*8.5],3.2,[150,140,128]);
+  for(const s of p.st||[]){
+    if(s[0]==='R')box([0,150-s[2]-s[4]/2,s[1]+s[3]/2-100],[22,0,0],[0,s[4]/2,0],[0,0,s[3]/2],COL.bench);
+    else if(s[0]==='L')slab(s[1],s[2],s[3],s[4],20,7,COL.bench);
+    else if(s[0]==='P')for(const x of [-16,16])cap([x,150-s[2],s[1]-100],[x,150-s[4],s[3]-100],2.5,COL.bench);
+    else if(s[0]==='B'){cap([-50,150-s[2],s[1]-100],[50,150-s[2],s[1]-100],2.2,COL.metal);for(const x of [-50,50])cap([x,150-s[2],s[1]-100],[x,0,s[1]-100],2.5,COL.bench);}
+  }
+  for(const d of p.dp){const n=d[d.length-1],hs=hands[n]||[];if(!hs.length&&d[0]!=='plat')continue;
+    if(d[0]==='plate'){const y=hs.reduce((a,q)=>a+q[1],0)/hs.length,z=hs.reduce((a,q)=>a+q[2],0)/hs.length;cap([-66,y,z],[66,y,z],1.8,COL.metal);for(const x of [-1,1]){disc([x*50,y,z],[1,0,0],21,5,COL.plate);disc([x*44,y,z],[1,0,0],5,4,COL.metal);}}
+    if(d[0]==='db')for(const q of hs){const ax=front?[0,0,1]:[1,0,0];const at=s=>q.map((v,i)=>v+ax[i]*s);cap(at(-8),at(8),1.8,COL.metal);disc(at(9),ax,7,4,COL.iron);disc(at(-9),ax,7,4,COL.iron);}
+    if(d[0]==='cable'){const A=front?[d[1][0]-100,150-d[1][1],-18]:[0,150-d[1][1],d[1][0]-100];sph(A,3,COL.metal);for(const q of hs)P.push({t:'l',a:A,b:q});}
+    if(d[0]==='hbar'){const y=hs.reduce((a,q)=>a+q[1],0)/hs.length,z=hs.reduce((a,q)=>a+q[2],0)/hs.length;cap([-38,y,z],[38,y,z],2,COL.metal);}
+    if(d[0]==='pad'||d[0]==='hdl'){const q=hs[0];cap([-20,q[1],q[2]],[20,q[1],q[2]],d[0]==='pad'?5.5:3,d[0]==='pad'?COL.pad:COL.metal);}
+    if(d[0]==='plat'){const f=pt.ft;slab(f[0]-9,f[1]-20,f[0]+9,f[1]+18,26,4,COL.bench);}
+  }
+  return P;
+}
+function fitOf(pid,mus){
+  const all=[];for(const k of [0,.5,1])for(const q of build3d(pid,k,mus)){if(q.t==='c'||q.t==='l')all.push(q.a,q.b);else if(q.t==='f')all.push(...q.v);else all.push(q.p);}
+  all.push([0,0,0]);
+  const mn=[0,1,2].map(i=>Math.min(...all.map(v=>v[i]))),mx=[0,1,2].map(i=>Math.max(...all.map(v=>v[i])));
+  const c=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2];
+  return{c,r:Math.max(...all.map(v=>Math.hypot(v[0]-c[0],v[1]-c[1],v[2]-c[2])))+12};
+}
+const sh=(c,f,a=1)=>`rgba(${Math.min(255,c[0]*f)|0},${Math.min(255,c[1]*f)|0},${Math.min(255,c[2]*f)|0},${a})`;
+function draw3d(ctx,W,H,prims,az,el,fit){
+  const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+  const Rn=v=>{const x1=v[0]*ca+v[2]*sa,z1=-v[0]*sa+v[2]*ca;return[x1,v[1]*ce-z1*se,v[1]*se+z1*ce]};
+  const sc=Math.min(W,H)/2*.94/fit.r,D=fit.r*4.2,cx=W/2,cy=H/2;
+  const pj=v=>{const q=Rn([v[0]-fit.c[0],v[1]-fit.c[1],v[2]-fit.c[2]]),f=D/(D-q[2]);return{x:cx+q[0]*sc*f,y:cy-q[1]*sc*f,z:q[2],f}};
+  ctx.clearRect(0,0,W,H);
+  ctx.lineWidth=1;ctx.strokeStyle='rgba(255,255,255,.07)';
+  for(let i=-4;i<=4;i++){const g=i*25;for(const [a,b] of [[[fit.c[0]+g,0,fit.c[2]-100],[fit.c[0]+g,0,fit.c[2]+100]],[[fit.c[0]-100,0,fit.c[2]+g],[fit.c[0]+100,0,fit.c[2]+g]]]){const A=pj(a),B=pj(b);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();}}
+  const ell=(p,n,r)=>{const q=pj(p),nv=Rn(n),R=r*sc*q.f,mi=Math.max(R*Math.abs(nv[2]),.5),an=Math.atan2(-nv[1],nv[0])+Math.PI/2;return{q,R,mi,an,nv}};
+  {const e=ell([fit.c[0],.5,fit.c[2]],[0,1,0],58);ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(e.q.x,e.q.y,e.R,e.mi,e.an,0,7);ctx.fill();}
+  const Lv=[-.45,.7,.55];
+  const items=prims.map(o=>{
+    if(o.t==='c'||o.t==='l'){const A=pj(o.a),B=pj(o.b);return{o,A,B,z:(A.z+B.z)/2+(o.t==='l'?-5:0)}}
+    if(o.t==='s'){const A=pj(o.p);return{o,A,z:A.z+1}}
+    if(o.t==='d'){const e=ell(o.p,o.n,o.r);return{o,e,z:e.q.z}}
+    const V=o.v.map(pj),nv=Rn(o.n);return{o,V,nv,z:V.reduce((a,v)=>a+v.z,0)/4-2};
+  }).sort((a,b)=>a.z-b.z);
+  for(const it of items){const o=it.o;
+    if(o.t==='c'){const w=2*o.r*sc*(it.A.f+it.B.f)/2,dx=it.B.x-it.A.x,dy=it.B.y-it.A.y;ctx.lineCap='round';
+      const line=(wd,col,ox,oy)=>{ctx.strokeStyle=col;ctx.lineWidth=Math.max(wd,1);ctx.beginPath();ctx.moveTo(it.A.x+ox,it.A.y+oy);ctx.lineTo(it.B.x+ox+(dx===0&&dy===0?.01:0),it.B.y+oy);ctx.stroke()};
+      line(w,sh(o.c,.55),0,0);line(w*.72,sh(o.c,.86),-w*.07,-w*.09);line(w*.3,sh(o.c,1.12),-w*.17,-w*.2);}
+    else if(o.t==='l'){ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(220,220,220,.55)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(it.A.x,it.A.y);ctx.lineTo(it.B.x,it.B.y);ctx.stroke();ctx.setLineDash([]);}
+    else if(o.t==='s'){const r=o.r*sc*it.A.f,g=ctx.createRadialGradient(it.A.x-r*.35,it.A.y-r*.4,r*.1,it.A.x,it.A.y,r);g.addColorStop(0,sh(o.c,1.15));g.addColorStop(.6,sh(o.c,.9));g.addColorStop(1,sh(o.c,.55));ctx.fillStyle=g;ctx.beginPath();ctx.arc(it.A.x,it.A.y,r,0,7);ctx.fill();}
+    else if(o.t==='d'){const e=it.e,off=o.th/2*sc*e.q.f,ox=e.nv[0]*off,oy=-e.nv[1]*off,s=e.nv[2]>=0?1:-1,bx=e.q.x-ox*s,by=e.q.y-oy*s,fx=e.q.x+ox*s,fy=e.q.y+oy*s,ex=Math.cos(e.an)*e.R,ey=Math.sin(e.an)*e.R;
+      ctx.fillStyle=sh(o.c,.5);ctx.beginPath();ctx.ellipse(bx,by,e.R,e.mi,e.an,0,7);ctx.fill();
+      ctx.beginPath();ctx.moveTo(bx+ex,by+ey);ctx.lineTo(fx+ex,fy+ey);ctx.lineTo(fx-ex,fy-ey);ctx.lineTo(bx-ex,by-ey);ctx.fill();
+      const lit=.75+.35*Math.max(0,e.nv[0]*Lv[0]*s+e.nv[1]*Lv[1]*s+e.nv[2]*Lv[2]*s);ctx.fillStyle=sh(o.c,lit);ctx.beginPath();ctx.ellipse(fx,fy,e.R,e.mi,e.an,0,7);ctx.fill();
+      if(o.r>10){ctx.fillStyle=sh(o.c,.45);ctx.beginPath();ctx.ellipse(fx,fy,e.R*.22,e.mi*.22,e.an,0,7);ctx.fill();}}
+    else{if(it.nv[2]<=0)continue;const lit=.55+.5*Math.max(0,it.nv[0]*Lv[0]+it.nv[1]*Lv[1]+it.nv[2]*Lv[2]);ctx.fillStyle=sh(o.c,lit);ctx.beginPath();it.V.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();ctx.fill();}
+  }
+}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function kAt(t,p){const con=1000,ecc=2000,h=350,d0=p.ecc===0?ecc:con,d2=p.ecc===0?con:ecc,T=d0+h+d2+h,r=Math.floor(t/T),u=t-r*T,e=x=>x*x*(3-2*x);
+  if(u<d0)return{k:e(u/d0),i:0,r};if(u<d0+h)return{k:1,i:0,r};if(u<d0+h+d2)return{k:1-e((u-d0-h)/d2),i:1,r};return{k:0,i:1,r};}
+const VIEWS={cheo:[55,14],ben:[90,6],truoc:[0,8],sau:[180,10]};
+function viewer(box,pid,mus,opt={}){
+  const cv=document.createElement('canvas');box.prepend(cv);const ctx=cv.getContext('2d'),p=POSE[pid];
+  const st={az:(opt.az??55)*Math.PI/180,el:14*Math.PI/180,taz:null,tel:null,play:!RM,speed:1,t:RM?1000:0,last:performance.now(),drag:null,auto:!!opt.auto,fit:fitOf(pid,mus),lastI:-1};
+  const ph=box.querySelector('.ph'),rp=box.querySelector('.rp');
+  if(opt.interactive){
+    cv.addEventListener('pointerdown',e=>{st.drag={x:e.clientX,y:e.clientY,az:st.az,el:st.el};st.taz=null;cv.setPointerCapture(e.pointerId)});
+    cv.addEventListener('pointermove',e=>{if(!st.drag)return;st.az=st.drag.az+(e.clientX-st.drag.x)*.012;st.el=Math.max(-.15,Math.min(1.25,st.drag.el+(e.clientY-st.drag.y)*.008))});
+    const up=()=>{st.drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  }
+  const frame=now=>{
+    if(!cv.isConnected)return;
+    const dt=Math.min(now-st.last,100);st.last=now;
+    if(st.play&&!st.drag)st.t+=dt*st.speed;
+    if(st.auto&&!RM)st.az+=dt*.00025;
+    if(st.taz!==null){st.az+=(st.taz-st.az)*.14;st.el+=(st.tel-st.el)*.14;if(Math.abs(st.taz-st.az)<.002)st.taz=null;}
+    const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
+    if(W&&H){if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+      ctx.setTransform(dpr,0,0,dpr,0,0);const s=kAt(st.t,p);draw3d(ctx,W,H,build3d(pid,s.k,mus),st.az,st.el,st.fit);
+      if(ph&&s.i!==st.lastI){st.lastI=s.i;ph.innerHTML=`<b>${p.ph[s.i]}</b> · ${s.i===p.ecc?'chậm 2 giây':'1 giây'}`;}
+      if(rp)rp.textContent=`${s.r} lần`;}
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  return st;
+}
+const setView=(st,v)=>{const [a,e]=VIEWS[v];let t=a*Math.PI/180;while(t-st.az>Math.PI)t-=2*Math.PI;while(st.az-t>Math.PI)t+=2*Math.PI;st.taz=t;st.tel=e*Math.PI/180;};
+
+/* ---------- body map ---------- */
+const BM={front:{chest:[[45,52,10,7],[65,52,10,7]],fdelt:[[34,45,6,6],[76,45,6,6]],sdelt:[[29,47,4,7],[81,47,4,7]],biceps:[[29,64,5,10],[81,64,5,10]],forearm:[[26,87,4,11],[84,87,4,11]],abs:[[55,75,9,14]],quads:[[46,118,8,20],[64,118,8,20]],calves:[[46,160,5,13],[64,160,5,13]]},
+back:{traps:[[165,44,14,7]],rdelt:[[144,46,6,6],[186,46,6,6]],sdelt:[[139,47,4,7],[191,47,4,7]],lats:[[155,64,8,14],[175,64,8,14]],triceps:[[139,64,5,10],[191,64,5,10]],forearm:[[136,87,4,11],[194,87,4,11]],lowback:[[165,82,6,8]],glutes:[[157,98,9,8],[173,98,9,8]],hams:[[156,122,8,17],[174,122,8,17]],calves:[[156,160,6,13],[174,160,6,13]]}};
+function bodyMap(pr,se){
+  let o='<svg class="body" viewBox="10 0 200 186" role="img" aria-label="Nhóm cơ tác động"><circle cx="55" cy="24" r="10"/><circle cx="165" cy="24" r="10"/>';
+  for(const v of ['front','back'])for(const m in BM[v]){const c=pr.includes(m)?'m2':se.includes(m)?'m1':'';for(const e of BM[v][m])o+=`<ellipse class="${c}" cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}"/>`;}
+  return o+'<text x="55" y="184" text-anchor="middle">Trước</text><text x="165" y="184" text-anchor="middle">Sau</text></svg>';
+}
+
+/* ---------- state & storage ---------- */
+const K='sotap-gym-v1';
+let S={profile:{weights:[],every:7,videos:{}},sessions:{}};
+try{const t=JSON.parse(localStorage.getItem(K));if(t&&t.profile)S=t}catch(e){}
+const fixP=()=>{S.profile.videos=S.profile.videos||{};S.profile.weights=S.profile.weights||[];S.profile.every=S.profile.every||7;};fixP();
+const saveLocal=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let col=null,assets=null,downloads=null;const pend=new Set();let writing=null,busy=false,qt=0;
+const $=s=>document.querySelector(s);
+const setSync=t=>{$('#sync').textContent=t};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function queue(key){pend.add(key);saveLocal();clearTimeout(qt);qt=setTimeout(flush,800);}
+async function flush(){
+  if(busy||!col)return;busy=true;
+  while(pend.size){const key=pend.values().next().value;pend.delete(key);writing=key;
+    const v=key==='profile'?S.profile:S.sessions[key.slice(2)];
+    try{if(v===undefined)await col.doc(key).delete();else await col.doc(key).set({v:clone(v)});}
+    catch(e){const c=e&&e.code;if(c==='unavailable'){pend.add(key);await new Promise(r=>setTimeout(r,1500+Math.random()*1000));}
+      else if(c==='quota_exceeded')setSync('Kho dữ liệu đã đầy. Hãy sao lưu rồi xóa bớt buổi tập cũ.');
+      else{setSync('Chưa lưu được lên tài khoản, dữ liệu vẫn nằm trên máy này.');pend.clear();}}
+  }
+  writing=null;busy=false;
+}
+function applySnap(snap){
+  let changed=false;
+  for(const d of snap.docs){const key=d.id;if(pend.has(key)||writing===key)continue;const v=(d.data()||{}).v;if(v===undefined)continue;
+    const cur=key==='profile'?S.profile:S.sessions[key.slice(2)];
+    if(JSON.stringify(cur)!==JSON.stringify(v)){changed=true;if(key==='profile'){S.profile=clone(v);fixP();}else if(key.startsWith('s-'))S.sessions[key.slice(2)]=clone(v);}}
+  for(const k of Object.keys(S.sessions))if(!snap.docs.some(d=>d.id==='s-'+k)&&!pend.has('s-'+k)&&writing!=='s-'+k){delete S.sessions[k];changed=true;}
+  if(changed){saveLocal();const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName))&&!$('#sheet').classList.contains('on'))render();}
+}
+(async()=>{
+  try{const c=window.claude;if(!c||!c.use)return;
+    c.use('assets').then(a=>{assets=a}).catch(()=>{});
+    c.use('downloads').then(a=>{downloads=a}).catch(()=>{});
+    const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+    if(!d||!u){setSync('Đang lưu trên máy này.');return;}
+    const id=await u.id();if(!id){setSync('Đang lưu trên máy này.');return;}
+    col=d.collection('data/users/'+id);
+    let first=true;const tm=setTimeout(()=>setSync('Chưa kết nối được tài khoản, đang lưu tạm trên máy.'),10000);
+    col.onSnapshot(snap=>{
+      if(snap.metadata.fromCache)return;
+      clearTimeout(tm);setSync('');
+      if(first){first=false;if(snap.empty){queue('profile');for(const k in S.sessions)queue('s-'+k);return;}}
+      applySnap(snap);
+    },()=>{clearTimeout(tm);setSync('Mất kết nối tài khoản, đang lưu tạm trên máy.');});
+  }catch(e){}
+})();
+
+/* ---------- helpers ---------- */
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dm=s=>{const d=pd(s);return `${d.getDate()}/${d.getMonth()+1}`};
+const nf=(v,dg=1)=>Number(v).toLocaleString('vi-VN',{maximumFractionDigits:dg});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const monOf=d=>{const m=new Date(d);m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));return m};
+const daysBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+let SEL=today(),TAB='train',LQ='',PEX='bench';
+const doneSets=arr=>(arr||[]).filter(s=>s&&s.done&&s.kg!==''&&s.reps!=='');
+const e1=s=>+s.kg*(1+ +s.reps/30);
+const hasDone=k=>S.sessions[k]&&Object.values(S.sessions[k].ex||{}).some(a=>doneSets(a).length);
+function lastSession(id,before){
+  for(const k of Object.keys(S.sessions).filter(k=>k<before).sort().reverse()){const ds=doneSets(S.sessions[k].ex&&S.sessions[k].ex[id]);if(ds.length)return{date:k,sets:ds};}
+  return null;
+}
+function bestBefore(id,key,j){let b=0;for(const k in S.sessions){const a=(S.sessions[k].ex&&S.sessions[k].ex[id])||[];a.forEach((s,i)=>{if(s&&s.done&&s.kg!==''&&s.reps!==''&&(k<key||(k===key&&i!==j)))b=Math.max(b,e1(s))});}return b;}
+function suggest(it,prev){
+  if(!prev||prev.sets.length<it.s)return null;
+  if(!prev.sets.every(s=>+s.reps>=it.hi))return null;
+  const mx=Math.max(...prev.sets.map(s=>+s.kg));
+  return EX[it.id].c?{kg:mx+2.5,t:`Lên tạ: thử ${nf(mx+2.5)} kg`}:{kg:null,t:'Lên tạ: tăng 1 nấc tạ nhỏ nhất'};
+}
+const isDeload=d=>S.profile.deload===ymd(monOf(d));
+const nSets=(it,d)=>isDeload(d)?Math.ceil(it.s/2):it.s;
+function weighDue(){const w=S.profile.weights;if(!w.length)return true;const last=[...w].sort((a,b)=>a.d<b.d?-1:1).at(-1).d;return daysBetween(last,ymd(today()))>=S.profile.every;}
+function deloadDue(){const ks=Object.keys(S.sessions).filter(hasDone).sort();if(!ks.length)return false;const mon=ymd(monOf(today()));if(S.profile.deload===mon)return false;
+  const from=S.profile.deload&&S.profile.deload>ks[0]?S.profile.deload:ks[0];return daysBetween(from,mon)>=49;}
+let toastT=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800);}
+let AC=null;function beep(){try{if(!AC)return;[0,.25,.5].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(AC.destination);o.start(AC.currentTime+d);o.stop(AC.currentTime+d+.15);});}catch(e){}}
+const OBS=[];
+function chart(box,series,unit){
+  const s=box.querySelector('svg');
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+    const all=series.flatMap(z=>z.pts);if(!all.length){s.innerHTML='';return;}
+    let x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0]));if(x1===x0){x0-=3*864e5;x1+=3*864e5;}
+    let y0=Math.min(...all.map(p=>p[1])),y1=Math.max(...all.map(p=>p[1]));const pad=Math.max((y1-y0)*.15,.5);y0-=pad;y1+=pad;
+    const l=42,r=16,t=16,b=26,X=v=>l+(v-x0)/(x1-x0)*(W-l-r),Y=v=>t+(y1-v)/(y1-y0)*(H-t-b);
+    const rg=(y1-y0)/4,p10=10**Math.floor(Math.log10(rg)),m=rg/p10,st=(m<1.5?1:m<3?2:m<7?5:10)*p10;
+    let o='';for(let v=Math.ceil(y0/st)*st;v<=y1;v+=st)o+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${nf(v)}</text>`;
+    const fx=v=>{const d=new Date(v);return `${d.getDate()}/${d.getMonth()+1}`};
+    o+=`<text x="${l}" y="${H-6}">${fx(x0)}</text><text x="${W-r}" y="${H-6}" text-anchor="end">${fx(x1)}</text>`;
+    for(const z of series){if(!z.pts.length)continue;
+      if(z.area)o+=`<path d="M${X(z.pts[0][0])},${H-b}L${z.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L')}L${X(z.pts.at(-1)[0])},${H-b}Z" fill="color-mix(in srgb,var(--red) 12%,transparent)"/>`;
+      o+=`<path d="M${z.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="${z.c}" stroke-width="${z.w||3}" ${z.dash?'stroke-dasharray="5 5"':''} stroke-linejoin="round"/>`;
+      if(z.dots)o+=z.pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${z.c}"/>`).join('');
+      if(z.lab){const p=z.pts.at(-1);o+=`<text x="${Math.min(X(p[0]),W-r)}" y="${Y(p[1])-10}" text-anchor="end" style="fill:var(--ink);font-weight:600">${nf(p[1])} ${unit}</text>`;}}
+    s.innerHTML=o;};
+  draw();const ro=new ResizeObserver(draw);ro.observe(s);OBS.push(ro);
+}
+const stageHTML=(cls,cap)=>`<div class="stage ${cls}"><div class="ov"><span class="ph"></span><span class="rp"></span></div>${cap||''}</div>`;
+
+/* ---------- views ---------- */
+function weekStrip(){
+  const t=today(),mon=monOf(SEL);
+  let o='<div class="week" aria-label="Chọn ngày">';
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=ymd(d);
+    o+=`<button class="day${k===ymd(SEL)?' sel':''}${k===ymd(t)?' today':''}${hasDone(k)?' done':''}" data-date="${k}" aria-label="${DN[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}"><small>${DS[d.getDay()]}</small><b>${d.getDate()}</b><small>${PLAN[d.getDay()]?'':'Nghỉ'}</small><i></i></button>`;}
+  return o+'</div>';
+}
+function exCard(it,i,key,sess){
+  const e=EX[it.id],prev=lastSession(it.id,key),sg=suggest(it,prev),arr=(sess.ex&&sess.ex[it.id])||[],ns=nSets(it,SEL);
+  const fin=doneSets(arr).length>=ns;
+  let rows='';
+  for(let j=0;j<ns;j++){const v=arr[j]||{};
+    const pk=sg&&sg.kg?sg.kg:prev?(prev.sets[j]||prev.sets.at(-1)).kg:'';
+    const pr=prev?(prev.sets[j]||prev.sets.at(-1)).reps:it.lo;
+    rows+=`<div class="set${v.done?' ok':''}"><span>Hiệp ${j+1}${v.pr?'<b>Kỷ lục</b>':''}</span>
+<label class="fld"><input id="kg-${it.id}-${j}" inputmode="decimal" aria-label="Số kg hiệp ${j+1}" data-ex="${it.id}" data-j="${j}" data-f="kg" value="${v.kg??''}" placeholder="${pk}"><em>kg</em></label>
+<label class="fld"><input id="rp-${it.id}-${j}" inputmode="numeric" aria-label="Số lần hiệp ${j+1}" data-ex="${it.id}" data-j="${j}" data-f="reps" value="${v.reps??''}" placeholder="${pr}"><em>lần</em></label>
+<button class="chk" data-chk="${it.id}" data-j="${j}" aria-pressed="${!!v.done}" aria-label="Xong hiệp ${j+1}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>`;}
+  return `<article class="ex${fin?' fin':''}"><div class="exh"><div class="exn"><span class="no">${i+1}</span><div><h3>${e.en}</h3><p class="vi">${e.vi}</p></div></div><span class="tgt">${ns}×${it.lo}–${it.hi}</span></div>
+${prev?`<p class="prev">Lần trước (${dm(prev.date)}): ${prev.sets.map(s=>`${nf(s.kg)}×${s.reps}`).join(' · ')}</p>`:'<p class="prev">Chưa có buổi trước. Chọn mức tạ làm đủ số lần mà vẫn còn sức thêm 2–3 lần.</p>'}
+${sg?`<span class="sug">${sg.t}</span>`:''}${e.uni?'<p class="note">Bên trái làm trước, bên phải làm đúng bằng số lần bên trái.</p>':''}
+<div class="sets">${rows}</div><button class="lnk" data-info="${it.id}">Xem mô hình 3D và kỹ thuật →</button></article>`;
+}
+function summary(key,plan){
+  const s=S.sessions[key];let vol=0,sets=0,prs=0;
+  for(const it of plan.ex)for(const x of doneSets(s&&s.ex[it.id])){vol+=x.kg*x.reps;sets++;if(x.pr)prs++;}
+  const dur=s&&s.start?Math.round(((s.end||Date.now())-s.start)/60000):0;
+  return `<section class="card"><h3>Tổng kết buổi</h3><div class="sum"><div><b id="elapsed">${dur}</b><small>phút</small></div><div><b>${sets}</b><small>hiệp xong</small></div><div><b>${nf(vol/1000,2)}</b><small>tấn đã nâng</small></div><div><b>${prs}</b><small>kỷ lục mới</small></div></div>
+<label class="form" style="grid-template-columns:1fr"><span class="vi">Ghi chú buổi tập (cảm giác, chỗ đau, máy bận…)</span><textarea id="snote" placeholder="Ví dụ: squat thấy nặng, đầu gối ổn">${esc((s&&s.note)||'')}</textarea></label>
+${s&&s.start?`<div class="ctl"><button class="btn ${s.end?'ghost':'red'}" id="fin">${s.end?'Tiếp tục buổi tập':'Kết thúc buổi tập'}</button></div>`:''}</section>`;
+}
+function vTrain(){
+  const key=ymd(SEL),dow=SEL.getDay(),plan=PLAN[dow];
+  let o=weekStrip();
+  if(Object.keys(S.sessions).length>=3&&(!S.profile.lastBackup||daysBetween(S.profile.lastBackup,ymd(today()))>=7))o+=`<div class="banner"><span>Đã hơn 1 tuần chưa sao lưu. Dữ liệu chỉ nằm trong máy này.</span><button class="btn red" id="gear2">Sao lưu</button></div>`;
+  if(weighDue())o+=`<div class="banner"><span>Đến hạn cân. Cân buổi sáng, sau khi đi vệ sinh, trước khi ăn.</span><button class="btn red" data-go="weight">Nhập cân</button></div>`;
+  if(deloadDue())o+=`<div class="banner"><span>Bạn đã tập liên tục khoảng 7 tuần. Nên có 1 tuần giảm tải: giữ mức tạ, bớt một nửa số hiệp.</span><button class="btn red" id="dl">Bật tuần này</button></div>`;
+  if(isDeload(SEL))o+=`<div class="banner"><span>Tuần giảm tải: số hiệp mỗi bài đã giảm một nửa.</span><button class="btn ghost" id="dloff">Tắt</button></div>`;
+  if(!plan)return o+`<section class="rest"><h2>${DN[dow]} · Ngày nghỉ</h2><p class="vi">Cơ phát triển trong lúc nghỉ, không phải lúc tập.</p><ul><li>Ngủ đủ 7–9 tiếng.</li><li>Vẫn ăn đủ đạm và ăn dư calo như ngày tập.</li><li>Đi bộ nhẹ hoặc giãn cơ 10–15 phút nếu thấy cứng người.</li></ul></section>`;
+  const sess=S.sessions[key]||{ex:{}};
+  const tot=plan.ex.reduce((a,it)=>a+nSets(it,SEL),0),dn=plan.ex.reduce((a,it)=>a+Math.min(doneSets(sess.ex[it.id]).length,nSets(it,SEL)),0);
+  const mins=Math.round(10+plan.ex.reduce((a,it)=>a+nSets(it,SEL)*(restOf(EX[it.id])+45),0)/60);
+  const C=2*Math.PI*44,fr=tot?dn/tot:0;
+  const ci=Math.max(0,plan.ex.findIndex(it=>doneSets(sess.ex[it.id]).length<nSets(it,SEL))),cur=plan.ex[ci],ce=EX[cur.id];
+  o+=`<section class="hero"><div class="hrow"><div><h2>${DN[dow]} · ${plan.n}</h2><p class="meta">${plan.f}</p><div class="pills"><span class="pill">${plan.ex.length} bài</span><span class="pill">${tot} hiệp</span><span class="pill">~${mins} phút</span>${isDeload(SEL)?'<span class="pill r">Giảm tải</span>':''}</div></div>
+<svg class="ring" viewBox="0 0 110 110" role="img" aria-label="Đã xong ${dn} trên ${tot} hiệp"><circle cx="55" cy="55" r="44" fill="none" stroke="rgb(255 255 255/.12)" stroke-width="14"/><circle cx="55" cy="55" r="44" fill="none" stroke="#ff4d3f" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(C*fr).toFixed(1)} ${C}" transform="rotate(-90 55 55)"/><text x="55" y="61" text-anchor="middle" font-size="28" font-weight="700">${dn}/${tot}</text><text x="55" y="78" text-anchor="middle" font-size="11" fill="#cfc8bf">hiệp</text></svg></div>
+<button class="stage small" id="hstage" data-info="${cur.id}" aria-label="Mở mô hình 3D bài ${ce.en}" style="width:100%;border:0;padding:0;display:block"><div class="ov"><span class="ph"></span><span class="rp"></span></div><div class="cap"><span><small>${dn>=tot?'Đã xong buổi':'Bài tiếp theo'} · ${ci+1}/${plan.ex.length}</small><br><b>${ce.en}</b></span><span>Chạm để xem →</span></div></button></section>`;
+  return o+plan.ex.map((it,i)=>exCard(it,i,key,sess)).join('')+summary(key,plan);
+}
+function vLib(q=''){
+  const ql=q.toLowerCase();
+  let o=`<h2>Bài tập</h2><p class="vi">Chạm vào bài để xem mô hình 3D: xoay bằng tay, chạy chậm, đổi góc nhìn.</p><input class="search" id="q" type="search" placeholder="Tìm bài, ví dụ: squat, ngực" value="${esc(q)}" aria-label="Tìm bài tập">`;
+  for(const dw of [1,2,4,5,6]){const pl=PLAN[dw];
+    const items=pl.ex.filter(it=>{const e=EX[it.id];return !ql||(e.en+' '+e.vi+' '+e.pr.map(m=>MU[m]).join(' ')).toLowerCase().includes(ql)});
+    if(!items.length)continue;
+    o+=`<section class="grp"><h3>${DN[dw]} · ${pl.n}</h3>`+items.map(it=>{const e=EX[it.id];return `<button class="li" data-info="${it.id}"><svg viewBox="0 0 200 160">${thumb(e.p)}</svg><span><b>${e.en}</b><small>${e.vi} · ${e.pr.map(m=>MU[m]).join(', ')}</small></span><span class="tgt">${it.s}×${it.lo}–${it.hi}</span></button>`}).join('')+'</section>';}
+  return o;
+}
+function vWeight(){
+  const w=[...S.profile.weights].sort((a,b)=>a.d<b.d?-1:1),last=w.at(-1),first=w[0];
+  let rate=null;const rec=w.filter(x=>last&&daysBetween(x.d,last.d)<=28);
+  if(rec.length>=2&&daysBetween(rec[0].d,last.d)>=7){const xs=rec.map(x=>pd(x.d)/864e5),ys=rec.map(x=>+x.kg),mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length;
+    rate=7*xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/xs.reduce((a,x)=>a+(x-mx)**2,0);}
+  let msg='Cần ít nhất 2 lần cân cách nhau từ 7 ngày để tính tốc độ tăng.';
+  if(rate!==null)msg=rate<.25?'Tăng chậm hơn mục tiêu: ăn thêm khoảng 200–300 kcal/ngày.':rate>.5?'Tăng nhanh hơn mục tiêu: có thể bớt khoảng 100–200 kcal/ngày để hạn chế tăng mỡ.':'Đúng nhịp mục tiêu 0,25–0,5 kg/tuần. Giữ nguyên chế độ ăn.';
+  const lm=[...w].reverse().find(x=>x.al||x.ar||x.ch||x.wa||x.th);
+  const opt=(v,t)=>`<option value="${v}"${S.profile.every==v?' selected':''}>${t}</option>`;
+  let o=`<h2>Cơ thể</h2><section class="card"><div class="big">${last?nf(last.kg):'–'}<span style="font-size:24px"> kg</span></div><p class="vi">${last?'Lần cân gần nhất: '+dm(last.d):'Chưa có lần cân nào'}</p>
+<div class="kpis"><div class="kpi"><small>Từ lúc bắt đầu</small><b>${w.length>1?(last.kg-first.kg>=0?'+':'')+nf(last.kg-first.kg):'–'} kg</b></div><div class="kpi"><small>Tốc độ 4 tuần gần nhất</small><b>${rate===null?'–':(rate>=0?'+':'')+nf(rate,2)+' kg/tuần'}</b></div><div class="kpi"><small>Mục tiêu</small><b>+0,25–0,5 kg/tuần</b></div></div>
+<p class="msg">${msg}</p><div class="fig" id="wfig"><svg role="img" aria-label="Biểu đồ cân nặng"></svg></div>${w.length>1?'<p class="vi">Đường đỏ: cân nặng. Hai đường nét đứt: vùng tăng 0,25 và 0,5 kg/tuần tính từ lần cân đầu.</p>':''}</section>
+<section class="card"><h3>Nhập cân</h3><form id="wform" class="form"><label>Ngày<input id="wd" type="date" value="${ymd(today())}" required></label><label>Cân nặng (kg)<input id="wk" inputmode="decimal" placeholder="${last?nf(last.kg):'60'}" required></label>
+<details style="grid-column:1/-1"><summary>Thêm số đo (không bắt buộc)</summary><div class="form"><label>Bắp tay trái (cm)<input id="mal" inputmode="decimal"></label><label>Bắp tay phải (cm)<input id="mar" inputmode="decimal"></label><label>Ngực (cm)<input id="mch" inputmode="decimal"></label><label>Eo ngang rốn (cm)<input id="mwa" inputmode="decimal"></label><label>Đùi (cm)<input id="mth" inputmode="decimal"></label></div></details>
+<button class="btn red" type="submit" style="grid-column:1/-1">Lưu</button></form>
+<label class="form" style="grid-template-columns:1fr"><span class="vi">Nhắc cân</span><select id="every">${opt(1,'Mỗi ngày')}${opt(3,'3 ngày một lần')}${opt(7,'Mỗi tuần')}${opt(14,'2 tuần một lần')}</select></label></section>`;
+  if(last)o+=`<section class="card"><h3>Ăn uống theo cân nặng hiện tại</h3><div class="kpis"><div class="kpi"><small>Đạm mỗi ngày</small><b>${Math.round(1.6*last.kg)}–${Math.round(2.2*last.kg)} g</b></div><div class="kpi"><small>Nước mỗi ngày</small><b>~${nf(.035*last.kg)} lít</b></div><div class="kpi"><small>Calo</small><b>Dư 300–500 kcal</b></div></div><p class="vi" style="margin-top:10px">Ví dụ một bữa khoảng 30 g đạm: 150 g ức gà, hoặc 4 quả trứng và 1 hộp sữa chua. Chia đạm đều 3–4 bữa.</p></section>`;
+  if(lm)o+=`<section class="card"><h3>Số đo gần nhất (${dm(lm.d)})</h3><div class="kpis">${[['al','Tay trái'],['ar','Tay phải'],['ch','Ngực'],['wa','Eo'],['th','Đùi']].filter(([k])=>lm[k]).map(([k,n])=>`<div class="kpi"><small>${n}</small><b>${nf(lm[k])} cm</b></div>`).join('')}</div>${lm.al&&lm.ar?`<p class="msg">Tay trái ${lm.al<lm.ar?'nhỏ hơn':'lớn hơn hoặc bằng'} tay phải ${nf(Math.abs(lm.ar-lm.al))} cm.</p>`:''}</section>`;
+  if(w.length)o+=`<section class="card"><h3>Lịch sử</h3><div class="tbl"><table><thead><tr><th>Ngày</th><th class="r">Cân nặng</th><th class="r">Thay đổi</th><th></th></tr></thead><tbody>${[...w].reverse().map((x,i,a)=>`<tr><td>${dm(x.d)}/${x.d.slice(0,4)}</td><td class="r">${nf(x.kg)} kg</td><td class="r">${a[i+1]?((x.kg-a[i+1].kg)>=0?'+':'')+nf(x.kg-a[i+1].kg):''}</td><td class="r"><button class="del" data-delw="${x.d}" aria-label="Xóa lần cân ${dm(x.d)}">Xóa</button></td></tr>`).join('')}</tbody></table></div></section>`;
+  return o;
+}
+function sessRows(id){
+  return Object.keys(S.sessions).sort().map(k=>{const ds=doneSets(S.sessions[k].ex&&S.sessions[k].ex[id]);if(!ds.length)return null;
+    return{d:k,top:Math.max(...ds.map(s=>+s.kg)),e1:Math.max(...ds.map(e1)),sets:ds};}).filter(Boolean);
+}
+function muscleWeek(){
+  const mon=monOf(today()),v={};for(const m in MU)v[m]=0;
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const s=S.sessions[ymd(d)];if(!s)continue;
+    for(const id in s.ex){const n=doneSets(s.ex[id]).length,e=EX[id];if(!e)continue;e.pr.forEach(m=>v[m]+=n);e.se.forEach(m=>v[m]+=n/2);}}
+  return v;
+}
+function vProg(){
+  const opts=[1,2,4,5,6].map(d=>`<optgroup label="${DN[d]}">${PLAN[d].ex.map(it=>`<option value="${it.id}"${it.id===PEX?' selected':''}>${EX[it.id].en}</option>`).join('')}</optgroup>`).join('');
+  const rows=sessRows(PEX),mon=monOf(today());
+  let grid='<div class="grid8"><span></span>'+['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<span>${x}</span>`).join(''),cnt=0;
+  for(let w=7;w>=0;w--){const m=new Date(mon);m.setDate(m.getDate()-7*w);grid+=`<span>${m.getDate()}/${m.getMonth()+1}</span>`;
+    for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=ymd(d),h=hasDone(k);if(h)cnt++;grid+=`<i class="${h?'x':PLAN[d.getDay()]?'':'r'}" title="${dm(k)}"></i>`;}}
+  grid+='</div>';
+  const mv=muscleWeek();
+  const mvh=Object.keys(MU).map(m=>`<div class="mv"><span>${MU[m]}</span><span class="tr"><i class="zn"></i><i class="fl" style="width:${Math.min(mv[m]/20,1)*100}%"></i></span><span>${nf(mv[m])}</span></div>`).join('');
+  const best=rows.length?rows.reduce((a,b)=>b.e1>a.e1?b:a):null;
+  return `<h2>Tiến bộ</h2><section class="card"><h3>Chuyên cần 8 tuần</h3><p class="vi">${cnt} buổi đã tập · ô đỏ là ngày có tập, ô gạch là ngày nghỉ theo lịch</p>${grid}</section>
+<section class="card"><h3>Số hiệp theo nhóm cơ tuần này</h3><p class="vi">Vùng tô nhạt là mức nên đạt để tăng cơ: khoảng 10–20 hiệp mỗi nhóm cơ mỗi tuần. Bài phụ trợ tính nửa hiệp.</p>${mvh}</section>
+<section class="card"><label class="form" style="grid-template-columns:1fr;margin-top:0"><span class="vi">Chọn bài</span><select id="pex">${opts}</select></label>
+${rows.length?`<div class="kpis"><div class="kpi"><small>Tạ nặng nhất</small><b>${nf(Math.max(...rows.map(r=>r.top)))} kg</b></div><div class="kpi"><small>Sức mạnh ước tính (1RM)</small><b>${nf(best.e1)} kg</b></div><div class="kpi"><small>Số buổi</small><b>${rows.length}</b></div></div>
+<div class="fig" id="pfig"><svg role="img" aria-label="Biểu đồ tiến bộ"></svg></div><p class="vi">Đường đỏ: 1RM ước tính theo công thức Epley, tức mức tạ nâng được 1 lần. Đường xám: tạ nặng nhất mỗi buổi.</p>
+<div class="tbl"><table><thead><tr><th>Ngày</th><th>Các hiệp (kg × lần)</th></tr></thead><tbody>${rows.slice(-12).reverse().map(r=>`<tr><td>${dm(r.d)}</td><td>${r.sets.map(s=>nf(s.kg)+'×'+s.reps).join(', ')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Chưa có hiệp nào được ghi cho bài này. Tích xong hiệp ở tab Hôm nay, kết quả sẽ hiện ở đây.</p>'}</section>`;
+}
+function render(){
+  for(const r of OBS.splice(0))r.disconnect();
+  const m=$('#main');
+  m.innerHTML=TAB==='train'?vTrain():TAB==='lib'?vLib(LQ):TAB==='weight'?vWeight():vProg();
+  document.querySelectorAll('nav.tabs button').forEach(b=>{if(b.dataset.tab===TAB)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  const hs=$('#hstage');if(hs){const id=hs.dataset.info,e=EX[id];viewer(hs,e.p,{pr:e.pr,se:e.se},{auto:true});}
+  if(TAB==='weight'){const w=[...S.profile.weights].sort((a,b)=>a.d<b.d?-1:1);if(w.length){const pts=w.map(x=>[+pd(x.d),+x.kg]),t0=pts[0][0],k0=pts[0][1],t1=Math.max(pts.at(-1)[0],t0+864e5);
+    const band=r=>({pts:[[t0,k0],[t1,k0+r*(t1-t0)/(7*864e5)]],c:'var(--mute)',w:1.5,dash:1});
+    chart($('#wfig'),w.length>1?[band(.25),band(.5),{pts,c:'var(--red)',dots:1,lab:1,area:1}]:[{pts,c:'var(--red)',dots:1,lab:1}],'kg');}}
+  if(TAB==='prog'){const rows=sessRows(PEX);if(rows.length)chart($('#pfig'),[{pts:rows.map(r=>[+pd(r.d),r.top]),c:'var(--mute)',w:2,dots:1},{pts:rows.map(r=>[+pd(r.d),Math.round(r.e1*10)/10]),c:'var(--red)',dots:1,lab:1}],'kg');}
+}
+setInterval(()=>{const el=$('#elapsed'),s=S.sessions[ymd(SEL)];if(el&&s&&s.start&&!s.end)el.textContent=Math.round((Date.now()-s.start)/60000);},15000);
+
+/* ---------- warm-up & plates ---------- */
+const PC={25:'#d4211a',20:'#2361c4',15:'#e2b321',10:'#2e8b57',5:'#e8e6e1',2.5:'#d4211a',1.25:'#9aa0a6'},PH={25:74,20:68,15:60,10:52,5:40,2.5:32,1.25:26},PW={25:18,20:16,15:14,10:12,5:10,2.5:8,1.25:7};
+function plateCalc(W){
+  if(!(W>0))return '<p class="vi">Nhập mức tạ để xem.</p>';
+  if(W<20)return '<p class="vi">Nhẹ hơn thanh đòn tiêu chuẩn 20 kg.</p>';
+  let per=(W-20)/2;const ps=[];for(const p of [25,20,15,10,5,2.5,1.25])while(per>=p-1e-9){ps.push(p);per-=p;}
+  let x=70,o=`<svg class="plates" viewBox="0 0 320 100" role="img" aria-label="Đĩa tạ mỗi bên"><rect x="4" y="46" width="312" height="8" rx="4" fill="var(--mute)" opacity=".6"/><rect x="58" y="38" width="10" height="24" rx="2" fill="var(--mute)"/>`;
+  for(const p of ps){const h=PH[p],w=PW[p];o+=`<rect x="${x}" y="${50-h/2}" width="${w}" height="${h}" rx="3" fill="${PC[p]}" stroke="rgb(0 0 0/.25)"/>`;x+=w+2;}
+  o+='</svg>';
+  const cnt={};ps.forEach(p=>cnt[p]=(cnt[p]||0)+1);
+  return o+`<p class="msg">Mỗi bên: ${ps.length?Object.entries(cnt).sort((a,b)=>b[0]-a[0]).map(([p,n])=>`${n} × ${nf(p,2)} kg`).join(' + '):'không lắp đĩa'}${per>.01?` · còn lệch ${nf(per*2,2)} kg`:''}</p>`;
+}
+function warmup(W){
+  if(!(W>20))return '<p class="vi">Với mức tạ này, khởi động bằng 1–2 hiệp nhẹ là đủ.</p>';
+  const r=[['Thanh không',20,10]];[[.4,8],[.6,5],[.8,3]].forEach(([p,n])=>{const w=Math.round(W*p/2.5)*2.5;if(w>20&&w<W&&w>r.at(-1)[1])r.push([`${p*100}%`,w,n]);});
+  return '<div class="wu">'+r.map(([a,w,n])=>`<span>${a}</span><span>${nf(w)} kg</span><span>× ${n} lần</span>`).join('')+'</div><p class="vi" style="margin-top:6px">Nghỉ khoảng 1 phút giữa các hiệp khởi động, rồi vào hiệp chính.</p>';
+}
+
+/* ---------- sheet ---------- */
+let VST=null;
+function openSheet(html){$('#pn').innerHTML=html;$('#sheet').classList.add('on');document.body.style.overflow='hidden';$('#pn').scrollTop=0;}
+function closeSheet(){$('#sheet').classList.remove('on');document.body.style.overflow='';$('#pn').innerHTML='';VST=null;}
+const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('sotap-video',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbPut=async(k,v)=>{const db=await IDB();return new Promise((res,rej)=>{const t=db.transaction('v','readwrite');t.objectStore('v').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
+const idbGet=async k=>{const db=await IDB();return new Promise((res,rej)=>{const r=db.transaction('v').objectStore('v').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})};
+const idbDel=async k=>{const db=await IDB();return new Promise(res=>{const t=db.transaction('v','readwrite');t.objectStore('v').delete(k);t.oncomplete=res})};
+const X=`<button class="ib" data-close aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+function infoSheet(id){
+  const e=EX[id],it=Object.values(PLAN).flatMap(p=>p.ex).find(x=>x.id===id),vids=S.profile.videos[id]||[],po=POSE[e.p];
+  const days=Object.entries(PLAN).filter(([d,p])=>p.ex.some(x=>x.id===id)).map(([d])=>DN[d]).join(', ');
+  const prev=lastSession(id,'9999'),sg=it&&suggest(it,prev),tw=sg&&sg.kg?sg.kg:prev?Math.max(...prev.sets.map(s=>+s.kg)):'';
+  const seg=(k,items,cur)=>`<div class="seg" role="group">${items.map(([v,t])=>`<button data-${k}="${v}" aria-pressed="${v===cur}">${t}</button>`).join('')}</div>`;
+  openSheet(`<div class="exh"><div><h2>${e.en}</h2><p class="vi">${e.vi} · ${days}</p></div>${X}</div>
+${stageHTML('big')}
+<div class="ctl"><button class="btn red play" id="vplay">${RM?'Chạy':'Tạm dừng'}</button>${seg('spd',[['0.5','0.5×'],['1','1×']],'1')}${seg('view',[['cheo','Chéo'],['ben','Bên'],['truoc','Trước'],['sau','Sau']],'cheo')}</div>
+<p class="vi" style="margin-top:8px">Kéo trên mô hình để xoay. Nhịp mẫu: ${po.ph[po.ecc]} chậm 2 giây, ${po.ph[1-po.ecc].toLowerCase()} 1 giây. Phần tô đỏ là cơ chính, hồng là cơ phụ.</p>
+<div class="two"><div><h3>Cách làm</h3><ol class="cues">${e.cu.map(c=>`<li>${c}</li>`).join('')}</ol>${it?`<p class="note"><b>${it.s} hiệp × ${it.lo}–${it.hi} lần</b>, nghỉ ${e.c?'2–3 phút':'60–90 giây'} giữa các hiệp.</p>`:''}</div>
+<div><h3>Nhóm cơ</h3>${bodyMap(e.pr,e.se)}<div class="chips">${e.pr.map(m=>`<span class="chip p">${MU[m]}</span>`).join('')}${e.se.map(m=>`<span class="chip">${MU[m]}</span>`).join('')}</div></div></div>
+${e.bar?`<section class="card"><h3>Khởi động và lắp đĩa</h3><label class="form" style="grid-template-columns:1fr"><span class="vi">Mức tạ hiệp chính (kg, gồm cả thanh đòn 20 kg)</span><input id="tw" inputmode="decimal" value="${tw}" placeholder="60"></label><div id="wuo">${warmup(+tw)}</div><h3 style="margin-top:14px;font-size:20px">Đĩa lắp mỗi bên</h3><div id="plo">${plateCalc(+tw)}</div></section>`:''}
+<section class="card"><h3>Video của bạn</h3><p class="vi">Quay lại lúc tập để tự xem tư thế. Đặt điểm đầu và cuối để chỉ lặp lại đoạn đang tập. Tối đa 20 MB.</p><div id="vids">${vids.length?'':'<p class="vi" style="margin-top:8px">Chưa có video.</p>'}</div>
+<label class="file">+ Thêm video<input type="file" accept="video/*" id="vup" data-ex="${id}"></label><p class="vi" id="vmsg"></p>
+<a class="lnk" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.en+' proper form')}" target="_blank" rel="noopener">Tìm thêm video hướng dẫn trên YouTube →</a></section>`);
+  VST=viewer($('#pn .stage'),e.p,{pr:e.pr,se:e.se},{interactive:true});
+  const box=$('#vids');
+  vids.forEach((v,i)=>{const w=document.createElement('div');w.className='vbox';
+    w.innerHTML=`<video controls playsinline preload="metadata"></video><p class="vi" data-seglab>${v.e?`Đang lặp đoạn ${mmss(v.s||0)}–${mmss(v.e)}`:'Chưa cắt đoạn: đang phát cả video'}</p><div class="ctl"><button class="btn ghost" data-vs="${i}">Đặt điểm đầu</button><button class="btn ghost" data-ve="${i}">Đặt điểm cuối</button><button class="btn ghost" data-vslow="${i}">Xem chậm 0.5×</button><button class="btn ghost" data-vclr="${i}">Bỏ cắt</button><button class="btn ghost" data-delv="${id}" data-i="${i}">Xóa</button></div>`;
+    box.appendChild(w);const vd=w.querySelector('video');vd.dataset.ex=id;vd.dataset.i=i;
+    vd.addEventListener('timeupdate',()=>{const c=S.profile.videos[id][i];if(c&&c.e&&vd.currentTime>=c.e)vd.currentTime=c.s||0;});
+    vd.addEventListener('play',()=>{const c=S.profile.videos[id][i];if(c&&c.e&&(vd.currentTime<(c.s||0)||vd.currentTime>=c.e))vd.currentTime=c.s||0;});
+    if(v.url)vd.src=v.url;else if(v.local)idbGet(v.local).then(b=>{if(b)vd.src=URL.createObjectURL(b)}).catch(()=>{});});
+}
+function settingsSheet(){
+  openSheet(`<div class="exh"><h2>Cài đặt</h2>${X}</div>
+<section class="card"><h3>Sao lưu</h3><p class="vi">Dữ liệu lưu trong bộ nhớ của trình duyệt trên máy này. Nếu xóa dữ liệu Chrome hoặc gỡ app sẽ mất, nên tải bản sao lưu mỗi tuần một lần.</p>
+<div class="ctl"><button class="btn" id="exp">Tải bản sao lưu</button><label class="btn ghost file" style="border-style:solid;margin:0">Khôi phục từ file<input type="file" accept=".json,application/json" id="imp"></label></div><p class="msg" id="smsg"></p><div id="expbox"></div></section>
+<section class="card"><h3>Xóa toàn bộ dữ liệu</h3><p class="vi">Xóa mọi buổi tập và lần cân. Không hoàn tác được.</p><button class="btn ghost" id="wipe">Xóa dữ liệu</button></section>`);
+}
+
+/* ---------- timer ---------- */
+let T=null;
+function startRest(sec){T={end:Date.now()+sec*1000,tot:sec*1000};$('#timer').classList.add('on');}
+setInterval(()=>{if(!T)return;const left=T.end-Date.now();
+  if(left<=0){T=null;$('#timer').classList.remove('on');beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('Hết giờ nghỉ, vào hiệp tiếp theo');return;}
+  $('#tnum').textContent=mmss(Math.ceil(left/1000));$('#tbar').style.width=(100*left/T.tot)+'%';},250);
+$('#tplus').onclick=()=>{if(T){T.end+=30000;T.tot+=30000}};
+$('#tskip').onclick=()=>{T=null;$('#timer').classList.remove('on')};
+
+/* ---------- events ---------- */
+function ensure(key,id,j){S.sessions[key]=S.sessions[key]||{ex:{}};const s=S.sessions[key];s.ex=s.ex||{};s.ex[id]=s.ex[id]||[];while(s.ex[id].length<=j)s.ex[id].push({kg:'',reps:'',done:false});return s.ex[id][j];}
+const numv=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
+let noteT=0;
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.dataset.f){const key=ymd(SEL),c=ensure(key,t.dataset.ex,+t.dataset.j);c[t.dataset.f]=numv(t.value);queue('s-'+key);}
+  if(t.id==='q'){LQ=t.value;const pos=t.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos);}
+  if(t.id==='tw'){const w=numv(t.value);$('#wuo').innerHTML=warmup(+w);$('#plo').innerHTML=plateCalc(+w);}
+  if(t.id==='snote'){const key=ymd(SEL);S.sessions[key]=S.sessions[key]||{ex:{}};S.sessions[key].note=t.value;clearTimeout(noteT);noteT=setTimeout(()=>queue('s-'+key),600);}
+});
+document.addEventListener('change',async ev=>{const t=ev.target;
+  if(t.id==='every'){S.profile.every=+t.value;queue('profile');render();}
+  if(t.id==='pex'){PEX=t.value;render();}
+  if(t.id==='vup'&&t.files[0]){const f=t.files[0],id=t.dataset.ex,msg=$('#vmsg');
+    if(f.size>20*1024*1024){msg.textContent='Video lớn hơn 20 MB. Hãy cắt ngắn hoặc quay ở độ phân giải thấp hơn.';return;}
+    msg.textContent='Đang lưu video…';
+    try{let v;if(assets){const r=await assets.upload(f);v={id:r.id,url:r.url||('/_blob/'+r.id),name:f.name};}
+      else{const k='v'+Date.now();await idbPut(k,f);v={local:k,name:f.name};}
+      (S.profile.videos[id]=S.profile.videos[id]||[]).push(v);queue('profile');infoSheet(id);toast('Đã thêm video');}
+    catch(e){msg.textContent='Không lưu được video này.';}}
+  if(t.id==='imp'&&t.files[0]){const msg=$('#smsg');try{const d=JSON.parse(await t.files[0].text());if(!d.profile||!d.sessions)throw 0;
+      for(const k in S.sessions)if(!d.sessions[k]){delete S.sessions[k];queue('s-'+k);}
+      S.profile=d.profile;fixP();S.sessions=d.sessions;queue('profile');for(const k in S.sessions)queue('s-'+k);
+      msg.textContent='Đã khôi phục dữ liệu.';render();}catch(e){msg.textContent='File không đúng định dạng bản sao lưu.';}}
+});
+document.addEventListener('submit',ev=>{if(ev.target.id!=='wform')return;ev.preventDefault();
+  const d=$('#wd').value,kg=numv($('#wk').value);if(!d||kg===''||kg<20||kg>300){$('#wk').focus();toast('Nhập cân nặng từ 20 đến 300 kg');return;}
+  const x={d,kg};[['al','#mal'],['ar','#mar'],['ch','#mch'],['wa','#mwa'],['th','#mth']].forEach(([k,s])=>{const v=numv($(s).value);if(v!=='')x[k]=v;});
+  S.profile.weights=S.profile.weights.filter(w=>w.d!==d);S.profile.weights.push(x);queue('profile');render();toast('Đã lưu cân nặng');});
+let wipeArm=false;
+const vidEl=i=>document.querySelectorAll('#vids video')[i];
+document.addEventListener('click',async ev=>{
+  if(ev.target.classList.contains('bk')){closeSheet();return;}
+  const t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.tab){TAB=t.dataset.tab;render();scrollTo(0,0);return;}
+  if(t.dataset.go){TAB=t.dataset.go;render();scrollTo(0,0);return;}
+  if(t.dataset.date){SEL=pd(t.dataset.date);render();return;}
+  if(t.dataset.chk){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}
+    const key=ymd(SEL),id=t.dataset.chk,j=+t.dataset.j,c=ensure(key,id,j),s=S.sessions[key];
+    if(!c.done){const row=t.closest('.set'),ik=row.querySelector('[data-f=kg]'),ir=row.querySelector('[data-f=reps]');
+      if(c.kg==='')c.kg=numv(ik.placeholder);if(c.reps==='')c.reps=numv(ir.placeholder);
+      if(c.kg===''||c.reps===''){(c.kg===''?ik:ir).focus();toast('Nhập số kg và số lần trước');return;}
+      c.done=true;if(!s.start)s.start=Date.now();delete s.end;
+      const b=bestBefore(id,key,j);c.pr=b>0&&e1(c)>b+1e-9;if(c.pr)toast(`Kỷ lục mới ở ${EX[id].en}: ${nf(c.kg)} kg × ${c.reps}`);
+      startRest(restOf(EX[id]));}else{c.done=false;delete c.pr;}
+    queue('s-'+key);const y=scrollY;render();scrollTo(0,y);return;}
+  if(t.dataset.info){infoSheet(t.dataset.info);return;}
+  if(t.hasAttribute('data-close')){closeSheet();return;}
+  if(t.id==='vplay'&&VST){VST.play=!VST.play;t.textContent=VST.play?'Tạm dừng':'Chạy';return;}
+  if(t.dataset.spd&&VST){VST.speed=+t.dataset.spd;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return;}
+  if(t.dataset.view&&VST){setView(VST,t.dataset.view);t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));return;}
+  if(t.id==='fin'){const key=ymd(SEL),s=S.sessions[key];if(s.end)delete s.end;else{s.end=Date.now();toast('Đã lưu buổi tập. Nghỉ ngơi và ăn uống đầy đủ nhé');}queue('s-'+key);render();return;}
+  if(t.id==='dl'){S.profile.deload=ymd(monOf(today()));queue('profile');render();return;}
+  if(t.id==='dloff'){delete S.profile.deload;queue('profile');render();return;}
+  if(t.dataset.delw){S.profile.weights=S.profile.weights.filter(w=>w.d!==t.dataset.delw);queue('profile');render();return;}
+  for(const k of ['vs','ve','vslow','vclr'])if(t.dataset[k]!==undefined){const i=+t.dataset[k],vd=vidEl(i),id=vd.dataset.ex,c=S.profile.videos[id][i],lab=t.closest('.vbox').querySelector('[data-seglab]');
+    if(k==='vslow'){vd.playbackRate=vd.playbackRate===.5?1:.5;t.textContent=vd.playbackRate===.5?'Tốc độ thường':'Xem chậm 0.5×';return;}
+    if(k==='vs')c.s=vd.currentTime;if(k==='ve')c.e=vd.currentTime;if(k==='vclr'){delete c.s;delete c.e;}
+    if(c.e!==undefined&&c.e<=(c.s||0)){delete c.e;toast('Điểm cuối phải sau điểm đầu');}
+    lab.textContent=c.e?`Đang lặp đoạn ${mmss(c.s||0)}–${mmss(c.e)}`:c.s?`Điểm đầu ${mmss(c.s)}, hãy đặt điểm cuối`:'Chưa cắt đoạn: đang phát cả video';queue('profile');return;}
+  if(t.dataset.delv){const id=t.dataset.delv,i=+t.dataset.i,v=S.profile.videos[id][i];
+    try{if(v.id&&assets)await assets.delete(v.id);if(v.local)await idbDel(v.local);}catch(e){}
+    S.profile.videos[id].splice(i,1);queue('profile');infoSheet(id);return;}
+  if(t.id==='gear'||t.id==='gear2'){settingsSheet();return;}
+  if(t.id==='exp'){const data=JSON.stringify({app:'sotap-gym',v:1,profile:S.profile,sessions:S.sessions});const fn=`sotap-gym-${ymd(today())}.json`;
+    try{if(downloads){await downloads.save({filename:fn,data});$('#smsg').textContent='Đã tải bản sao lưu.';return;}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();S.profile.lastBackup=ymd(today());queue('profile');$('#smsg').textContent='Đã tải file '+fn+' vào thư mục Tải xuống.';return;}catch(e){}
+    $('#expbox').innerHTML=`<p class="vi">Không tải file được ở đây. Hãy sao chép đoạn dưới và lưu thành file ${fn}.</p><textarea class="mono" readonly id="expt">${esc(data)}</textarea><button class="btn" id="cpy">Sao chép</button>`;return;}
+  if(t.id==='cpy'){try{await navigator.clipboard.writeText($('#expt').value);t.textContent='Đã sao chép';}catch(e){$('#expt').select();}return;}
+  if(t.id==='wipe'){if(!wipeArm){wipeArm=true;t.textContent='Bấm lần nữa để xóa hẳn';t.classList.add('red');return;}
+    wipeArm=false;for(const k in S.sessions)queue('s-'+k);const vids=S.profile.videos;S.sessions={};S.profile={weights:[],every:7,videos:vids};queue('profile');closeSheet();render();return;}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#sheet').classList.contains('on'))closeSheet();});
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+}
+</script>
+</body>
+</html>

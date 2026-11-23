@@ -1,0 +1,13 @@
+SỔ TẬP GYM - CÁCH CÀI LÊN ĐIỆN THOẠI
+
+1. Giải nén file zip. Bạn sẽ có 7 file: index.html, sw.js, manifest.webmanifest và 4 file icon .png.
+2. Vào github.com, đăng nhập. Bấm "New repository", đặt tên (ví dụ: sotap), chọn Public, bấm "Create repository".
+3. Trong repo mới, bấm "uploading an existing file". Kéo thả cả 7 file vào (không kéo thư mục). Bấm "Commit changes".
+4. Vào Settings > Pages. Ở mục Source chọn "Deploy from a branch", Branch chọn "main" và "/ (root)", bấm Save.
+5. Đợi 1-2 phút. Trang Pages sẽ hiện địa chỉ dạng: https://TEN-CUA-BAN.github.io/sotap/
+6. Mở địa chỉ đó bằng Chrome trên Android. Bấm dấu 3 chấm > "Cài đặt ứng dụng" (hoặc "Thêm vào màn hình chính").
+
+Lưu ý:
+- Dữ liệu lưu trong điện thoại. Vào Cài đặt (bánh răng) > "Tải bản sao lưu" mỗi tuần để giữ an toàn.
+- Khi có bản app mới: tải file index.html mới lên đè vào repo. Mở app khi có mạng là app tự cập nhật (có thể phải mở lại 1-2 lần).
+- Dữ liệu cũ trong app trên Claude không tự chuyển sang. Muốn chuyển: trong app trên Claude bấm "Tải bản sao lưu", rồi trong app mới bấm "Khôi phục từ file".
