@@ -352,10 +352,10 @@ Object.assign(EX.rdl,{en:'Barbell Romanian Deadlift',vi:'RDL tạ đòn',cu:['Đ
 Object.assign(ALT,{rdl:['dbrdl','slegcurl'],dbrdl:['rdl','slegcurl']});
 const PLAN={
 1:{n:'Ngực + Lưng A',f:'Ngực · lưng · vai giữa',ex:[P('bench',4,6,8),P('isolat',4,8,12),P('incdb',3,8,12),P('mrow',3,8,12),P('fly',3,12,15),P('dblat',3,12,20)]},
-2:{n:'Chân A',f:'Đùi trước · đùi sau · bắp chân · bụng',ex:[P('hacksq',4,8,12),P('legpress',3,10,12),P('legext',3,12,15),P('slegcurl',3,10,15),P('lpcalf',4,10,15),P('crunch',3,12,15)]},
+2:{n:'Vai + Tay A',f:'Vai · tay trước · tay sau · bụng',ex:[P('sdsp',3,8,12),P('clat',4,12,20),P('ezcurl',3,8,12),P('ohext',3,10,15),P('incurl',3,12,20),P('pushdown',3,10,12),P('crunch',3,12,15)]},
 4:{n:'Ngực + Lưng B',f:'Ngực · lưng · vai sau',ex:[P('isochest',4,8,12),P('latpd',4,8,12),P('fly',3,12,15),P('dbrow',3,8,12),P('crow',3,10,12),P('facepull',3,12,15)]},
-5:{n:'Chân B',f:'Đùi sau · đùi trước · bắp chân · bụng',ex:[P('rdl',4,8,10),P('bss',3,8,12),P('slegcurl',3,10,15),P('scalf',3,12,15),P('hlr',3,10,15),P('pallof',3,10,12)]},
-6:{n:'Vai + Tay',f:'Vai · tay trước · tay sau',ex:[P('sdsp',3,8,12),P('clat',4,12,20),P('ezcurl',3,8,12),P('ohext',3,10,15),P('incurl',3,12,20),P('pushdown',3,10,12)]}
+5:{n:'Chân',f:'Đùi trước · đùi sau · bắp chân',ex:[P('hacksq',4,8,12),P('rdl',3,8,10),P('legpress',3,10,12),P('slegcurl',3,10,15),P('legext',3,12,15),P('lpcalf',4,10,15)]},
+6:{n:'Vai + Tay B',f:'Vai giữa · vai sau · tay · bụng',ex:[P('dblat',4,12,20),P('facepull',3,12,15),P('hammer',3,10,12),P('ccurl',3,10,15),P('pushdown',3,10,12),P('hlr',3,10,15),P('pallof',3,10,12)]}
 };
 const DN=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
 const DS=['CN','T2','T3','T4','T5','T6','T7'];
@@ -765,7 +765,7 @@ function goalCard(w){const g=S.profile.goalKg;if(!w.length)return '';const last=
   return `<section class="card"><h3>Mục tiêu cân nặng</h3>${body}<div class="form"><label>Mục tiêu (kg)<input id="goalkg" inputmode="decimal" value="${g||''}" placeholder="${nf(last+5)}"></label></div></section>`;}
 
 /* ---------- views ---------- */
-const planOf=dow=>{const p=PLAN[dow];if(!p)return null;if(S.profile.planV!==6){S.profile.swap={};S.profile.planV=6;try{queue('profile')}catch(e){}}const sw=S.profile.swap||{};return{...p,ex:p.ex.map((it,i)=>{const id=sw[dow+'-'+i];return id&&EX[id]?{...it,id,orig:it.id,slot:i}:{...it,slot:i}})}};
+const planOf=dow=>{const p=PLAN[dow];if(!p)return null;if(S.profile.planV!==7){S.profile.swap={};S.profile.planV=7;try{queue('profile')}catch(e){}}const sw=S.profile.swap||{};return{...p,ex:p.ex.map((it,i)=>{const id=sw[dow+'-'+i];return id&&EX[id]?{...it,id,orig:it.id,slot:i}:{...it,slot:i}})}};
 const nS=(it,d,sess)=>Math.max(1,nSets(it,d)+((sess&&sess.extra&&sess.extra[it.id])||0));
 const findIt=id=>{for(const d of [1,2,4,5,6]){const x=planOf(d).ex.find(e=>e.id===id);if(x)return x;}for(const d of [1,2,4,5,6]){const x=PLAN[d].ex.find(e=>e.id===id||(ALT[e.id]||[]).includes(id));if(x)return{...x,id};}return{id,s:3,lo:8,hi:12};};
 const weekDone=()=>{const m=monOf(today());let c=0;for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);if(hasDone(ymd(d)))c++;}return c;};
